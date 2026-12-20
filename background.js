@@ -1,6 +1,6 @@
 const ALARM = 'posturepal-reminder';
 const NOTIF_ICON = 'icons/icon-128.png';
-const SCHEMA_VERSION = 4;
+const SCHEMA_VERSION = 5;
 
 const DEFAULTS = {
   schemaVersion: SCHEMA_VERSION,
@@ -12,12 +12,13 @@ const DEFAULTS = {
   lastDay: '',
   todayBreaks: 0,
   completed: 0,
+  treatsFed: 0,
+  missedCount: 0,
+  mood: 'neutral', // 'neutral' | 'happy' | 'angry' | 'sad'
   moveIndex: 0,
   nextDueAt: 0,
   due: false,
   currentPrompt: null,
-  rewards: 0,
-  lastReward: '',
   soundEnabled: true,
   includeExtras: false
 };
@@ -26,7 +27,7 @@ const POSTURE_MOVES = [
   {
     id: 'chin-tuck',
     name: 'Chin Tucks',
-    cue: 'Glide your chin straight back like making a gentle double chin. Keep your eyes level.',
+    cue: 'Glide your chin straight back gently like making a small double chin. Keep eyes level.',
     reps: '10 slow reps · 30s',
     durationSec: 30,
     pace: ['Glide chin back', 'Hold gently', 'Relax forward']
@@ -84,15 +85,6 @@ const EXTRA_MOVES = [
   }
 ];
 
-const REWARD_POOL = [
-  'Guilt-free 10-min chill break',
-  'Play one favourite song',
-  'Make a warm tea or coffee',
-  'Step outside for fresh air',
-  'Enjoy a small snack you love',
-  '5 minutes of doing nothing'
-];
-
 function getTodayKey() {
   return new Date().toLocaleDateString('en-CA');
 }
@@ -125,11 +117,13 @@ async function getState() {
     needsSave = true;
   }
 
-  // Migrate away from any old sport/BJJ prompts stored in earlier versions
   if (stored.schemaVersion !== SCHEMA_VERSION || !isValidMove(stored.currentPrompt, stored.includeExtras)) {
     stored.schemaVersion = SCHEMA_VERSION;
     stored.moveIndex = 0;
     stored.currentPrompt = pickMove(0, stored.includeExtras);
+    if (!stored.mood) stored.mood = 'neutral';
+    if (typeof stored.treatsFed !== 'number') stored.treatsFed = stored.completed || 0;
+    if (typeof stored.missedCount !== 'number') stored.missedCount = 0;
     needsSave = true;
   }
 
@@ -138,7 +132,10 @@ async function getState() {
       schemaVersion: stored.schemaVersion,
       todayBreaks: stored.todayBreaks,
       moveIndex: stored.moveIndex,
-      currentPrompt: stored.currentPrompt
+      currentPrompt: stored.currentPrompt,
+      mood: stored.mood,
+      treatsFed: stored.treatsFed,
+      missedCount: stored.missedCount
     });
   }
 
@@ -207,14 +204,18 @@ async function stopSession() {
   return { ...state, ...updated };
 }
 
-async function snoozeSession(minutes = 5) {
+async function snoozeOrSkipBreak(minutes = 5) {
   const state = await getState();
   await chrome.alarms.clear(ALARM);
   const nextDueAt = Date.now() + minutes * 60000;
+  const missedCount = (state.missedCount || 0) + 1;
+  // First miss/skip makes him angry; repeated misses make him sad
+  const mood = missedCount >= 2 ? 'sad' : 'angry';
+
   if (state.working && state.enabled) {
     await scheduleAlarm(minutes, state.interval);
   }
-  const updated = { due: false, nextDueAt };
+  const updated = { due: false, nextDueAt, missedCount, mood };
   await chrome.storage.local.set(updated);
   await updateBadge({ ...state, ...updated });
   return { ...state, ...updated };
@@ -227,10 +228,7 @@ async function completeBreak() {
   const streak = s.lastDay === today ? Math.max(1, s.streak) : (s.lastDay === yesterday ? s.streak + 1 : 1);
   const todayBreaks = s.lastDay === today ? (s.todayBreaks || 0) + 1 : 1;
   const newXp = s.xp + 10;
-  const unlocked = Math.floor(newXp / 100) > Math.floor(s.xp / 100);
-  const reward = unlocked
-    ? REWARD_POOL[Math.floor(Math.random() * REWARD_POOL.length)]
-    : s.lastReward;
+  const treatsFed = (s.treatsFed || 0) + 1;
   const nextIndex = (s.moveIndex || 0) + 1;
   const nextPrompt = pickMove(nextIndex, s.includeExtras);
   const nextDueAt = s.working && s.enabled ? Date.now() + s.interval * 60000 : 0;
@@ -239,14 +237,15 @@ async function completeBreak() {
     xp: newXp,
     completed: s.completed + 1,
     todayBreaks,
+    treatsFed,
+    missedCount: 0,
+    mood: 'happy',
     streak,
     lastDay: today,
     due: false,
     moveIndex: nextIndex,
     currentPrompt: nextPrompt,
-    nextDueAt,
-    rewards: (s.rewards || 0) + (unlocked ? 1 : 0),
-    lastReward: reward
+    nextDueAt
   };
 
   await chrome.storage.local.set(updated);
@@ -260,18 +259,18 @@ async function completeBreak() {
 
   if (s.enabled) {
     try {
-      chrome.notifications.create('posturepal-thanks-' + Date.now(), {
+      chrome.notifications.create('posturepal-fed-' + Date.now(), {
         type: 'basic',
         iconUrl: NOTIF_ICON,
-        title: unlocked ? '100 XP milestone!' : 'Nice posture reset!',
-        message: unlocked ? `Treat yourself: ${reward}` : '+10 XP earned. Keep going!'
+        title: 'Yum! Your cat is happy',
+        message: `Fed treat #${treatsFed}. Nice posture reset!`
       });
     } catch (err) {
       console.warn('Notification failed:', err);
     }
   }
 
-  return { state: nextState, unlocked, reward };
+  return { state: nextState };
 }
 
 async function skipMove() {
@@ -280,6 +279,17 @@ async function skipMove() {
   const currentPrompt = pickMove(nextIndex, s.includeExtras);
   await chrome.storage.local.set({ moveIndex: nextIndex, currentPrompt });
   return { ...s, moveIndex: nextIndex, currentPrompt };
+}
+
+async function triggerBreakNow() {
+  const s = await getState();
+  const move = isValidMove(s.currentPrompt, s.includeExtras)
+    ? s.currentPrompt
+    : pickMove(s.moveIndex, s.includeExtras);
+  const updated = { due: true, currentPrompt: move };
+  await chrome.storage.local.set(updated);
+  await updateBadge({ ...s, ...updated });
+  return { ...s, ...updated };
 }
 
 async function playBackgroundMeow() {
@@ -318,7 +328,7 @@ async function sendTestNotification() {
     type: 'basic',
     iconUrl: NOTIF_ICON,
     title: 'Meow! Time for a 30s posture reset',
-    message: `${move.name} — ${move.cue}`,
+    message: `${move.name} — feed your cat when you finish!`,
     priority: 2
   });
 }
@@ -354,11 +364,19 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   const s = await getState();
   if (!s.working || !s.enabled) return;
 
+  // If the previous break was STILL due and ignored, cat gets angry/sad!
+  let missedCount = s.missedCount || 0;
+  let mood = s.mood || 'neutral';
+  if (s.due) {
+    missedCount += 1;
+    mood = missedCount >= 2 ? 'sad' : 'angry';
+  }
+
   const move = isValidMove(s.currentPrompt, s.includeExtras)
     ? s.currentPrompt
     : pickMove(s.moveIndex, s.includeExtras);
   const nextDueAt = Date.now() + s.interval * 60000;
-  const updated = { due: true, currentPrompt: move, nextDueAt };
+  const updated = { due: true, currentPrompt: move, nextDueAt, missedCount, mood };
   await chrome.storage.local.set(updated);
   await updateBadge({ ...s, ...updated });
 
@@ -371,9 +389,9 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
       type: 'basic',
       iconUrl: NOTIF_ICON,
       title: 'Meow! Time for a 30s posture reset',
-      message: `${move.name}: ${move.cue}`,
+      message: `${move.name} — do it to feed your cat!`,
       priority: 2,
-      buttons: [{ title: 'Done +10 XP' }, { title: '5 min later' }]
+      buttons: [{ title: 'Done & Feed' }, { title: 'Skip (5m)' }]
     });
   } catch (err) {
     console.warn('Reminder notification failed:', err);
@@ -386,7 +404,7 @@ chrome.notifications.onButtonClicked.addListener(async (id, index) => {
   if (index === 0) {
     await completeBreak();
   } else {
-    await snoozeSession(5);
+    await snoozeOrSkipBreak(5);
   }
 });
 
@@ -411,13 +429,16 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         const state = await stopSession();
         sendResponse({ ok: true, state });
       } else if (msg.type === 'snooze') {
-        const state = await snoozeSession(msg.minutes || 5);
+        const state = await snoozeOrSkipBreak(msg.minutes || 5);
         sendResponse({ ok: true, state });
       } else if (msg.type === 'complete') {
         const result = await completeBreak();
         sendResponse({ ok: true, ...result });
       } else if (msg.type === 'skipMove') {
         const state = await skipMove();
+        sendResponse({ ok: true, state });
+      } else if (msg.type === 'triggerBreak') {
+        const state = await triggerBreakNow();
         sendResponse({ ok: true, state });
       } else if (msg.type === 'testNotification') {
         await sendTestNotification();
@@ -430,12 +451,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
           lastDay: '',
           todayBreaks: 0,
           completed: 0,
-          rewards: 0,
-          lastReward: '',
+          treatsFed: 0,
+          missedCount: 0,
+          mood: 'neutral',
           moveIndex: 0,
+          due: false,
           currentPrompt: pickMove(0, s.includeExtras)
         };
         await chrome.storage.local.set(reset);
+        await updateBadge({ ...s, ...reset });
         sendResponse({ ok: true, state: { ...s, ...reset } });
       } else {
         sendResponse({ ok: false, error: 'Unknown message type' });

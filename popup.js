@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 
 const DEFAULTS = {
-  schemaVersion: 4,
+  schemaVersion: 5,
   enabled: true,
   interval: 20,
   working: false,
@@ -10,12 +10,13 @@ const DEFAULTS = {
   lastDay: '',
   todayBreaks: 0,
   completed: 0,
+  treatsFed: 0,
+  missedCount: 0,
+  mood: 'neutral',
   moveIndex: 0,
   nextDueAt: 0,
   due: false,
   currentPrompt: null,
-  rewards: 0,
-  lastReward: '',
   soundEnabled: true,
   includeExtras: false
 };
@@ -23,10 +24,17 @@ const DEFAULTS = {
 const FALLBACK_MOVE = {
   id: 'chin-tuck',
   name: 'Chin Tucks',
-  cue: 'Glide your chin straight back like making a gentle double chin. Keep your eyes level.',
+  cue: 'Glide your chin straight back gently like making a small double chin. Keep eyes level.',
   reps: '10 slow reps · 30s',
   durationSec: 30,
   pace: ['Glide chin back', 'Hold gently', 'Relax forward']
+};
+
+const MOOD_COPY = {
+  neutral: { label: 'Calm', tag: '', work: 'Working alongside you', idle: 'Ready to work together' },
+  happy: { label: 'Happy', tag: 'yum~', work: 'Full & happy! Working with you', idle: 'Smiling & full of treats' },
+  angry: { label: 'Angry', tag: 'hmph!', work: 'Grumpy — you skipped a break', idle: 'Grumpy! Stretch to feed me' },
+  sad: { label: 'Sad', tag: 'hungry...', work: 'Sad & hungry... stretch soon', idle: 'So hungry... please stretch' }
 };
 
 let state = { ...DEFAULTS };
@@ -35,9 +43,6 @@ let guideTimer = null;
 let guideRemaining = 0;
 let guideTotal = 30;
 let resetArmed = false;
-let flashNote = '';
-let previewDancing = false;
-let previewDanceTimer = null;
 let meowedForDue = false;
 
 function getTodayKey() {
@@ -68,24 +73,12 @@ function playMeow() {
   window.PosturePalSound?.playMeow();
 }
 
-function triggerDancePreview() {
-  previewDancing = true;
-  clearTimeout(previewDanceTimer);
-  render();
-  playMeow();
-  previewDanceTimer = setTimeout(() => {
-    previewDancing = false;
-    render();
-  }, 4000);
-}
-
 function stopGuide() {
   if (guideTimer) {
     clearInterval(guideTimer);
     guideTimer = null;
   }
   guideRemaining = 0;
-  $('catStage').classList.remove('guiding');
   $('guideBarWrap').hidden = true;
   const btn = $('guideBtn');
   btn.classList.remove('running');
@@ -106,15 +99,16 @@ function updateGuideUI() {
 function startGuide() {
   if (guideTimer) {
     stopGuide();
+    render();
     return;
   }
   const move = currentMove();
   guideTotal = move.durationSec || 30;
   guideRemaining = guideTotal;
 
-  $('catStage').classList.add('guiding');
   $('guideBarWrap').hidden = false;
   $('guideBtn').classList.add('running');
+  render();
   updateGuideUI();
 
   guideTimer = setInterval(async () => {
@@ -131,53 +125,56 @@ function startGuide() {
 function render() {
   const todayBreaks = state.lastDay === getTodayKey() ? (state.todayBreaks || 0) : 0;
   const move = currentMove();
+  const moodKey = MOOD_COPY[state.mood] ? state.mood : 'neutral';
+  const moodInfo = MOOD_COPY[moodKey];
 
-  $('level').textContent = `LV ${Math.floor(state.xp / 100) + 1}`;
-  $('freqTag').textContent = `every ${state.interval}m`;
+  // Determine cat stage mode: 'exercise' | 'dancing' | 'working' | 'idle'
+  let mode = state.working ? 'working' : 'idle';
+  if (state.due) {
+    mode = guideTimer ? 'exercise' : 'dancing';
+  }
 
-  const dot = $('statusDot');
-  dot.classList.toggle('on', state.working && !state.due);
-  dot.classList.toggle('due', Boolean(state.due));
-  $('statusText').textContent = state.due
-    ? 'Break time'
-    : state.working
-      ? (state.enabled ? 'Working' : 'Muted')
-      : 'Paused';
+  const stage = $('catStage');
+  stage.dataset.mode = mode;
+  stage.dataset.mood = state.due ? (moodKey === 'angry' || moodKey === 'sad' ? moodKey : 'neutral') : moodKey;
+  stage.dataset.move = move.id || 'chin-tuck';
 
-  const workBtn = $('workBtn');
-  workBtn.textContent = state.working ? 'Pause' : 'Start';
-  workBtn.classList.toggle('is-working', state.working);
+  $('speechTag').textContent = mode === 'dancing' ? 'mew~' : moodInfo.tag;
+  $('stageCard').classList.toggle('is-due', Boolean(state.due));
 
-  $('reminderCard').classList.toggle('is-due', Boolean(state.due));
-  const shouldDance = (Boolean(state.due) || previewDancing) && !guideTimer;
-  $('catStage').classList.toggle('dancing', shouldDance);
-  $('catStage').dataset.move = move.id || 'chin-tuck';
+  // Toggle Work Panel vs Break Panel (hide exercise while working!)
+  $('workPanel').hidden = Boolean(state.due);
+  $('breakPanel').hidden = !state.due;
+
   if (state.due && !meowedForDue) {
     meowedForDue = true;
     playMeow();
   } else if (!state.due) {
     meowedForDue = false;
   }
+
+  // Work panel state
+  $('freqTag').textContent = `every ${state.interval}m`;
+  $('statusDot').classList.toggle('on', state.working);
+  $('statusText').textContent = state.working ? (state.enabled ? 'Working' : 'Muted') : 'Paused';
+  $('moodCaption').textContent = state.working ? moodInfo.work : moodInfo.idle;
+
+  const workBtn = $('workBtn');
+  workBtn.textContent = state.working ? 'Pause' : 'Start working';
+  workBtn.classList.toggle('is-working', state.working);
+
+  // Break panel state
   $('moveName').textContent = move.name;
   $('moveCue').textContent = move.cue;
-  $('reps').textContent = move.reps;
   if (!guideTimer) {
     $('guideBtn').textContent = `${move.durationSec || 30}s reset`;
   }
 
-  $('xp').textContent = state.xp;
+  // Footer stats
+  $('treatsFed').textContent = state.treatsFed || 0;
   $('streak').textContent = `${state.streak}d`;
   $('done').textContent = todayBreaks;
-  $('breaksStat').title = `${todayBreaks} today · ${state.completed} total`;
-  $('rewardCount').textContent = state.rewards || 0;
-
-  const xpIntoLevel = state.xp % 100;
-  $('rewardBar').style.width = `${xpIntoLevel}%`;
-  if (!flashNote) {
-    $('encourage').textContent = state.lastReward
-      ? `${xpIntoLevel}/100 XP · Last treat: ${state.lastReward}`
-      : `${xpIntoLevel} / 100 XP to next treat`;
-  }
+  $('moodLabel').textContent = moodInfo.label;
 
   // Settings
   $('freqSummary').textContent = `Every ${state.interval} min`;
@@ -196,11 +193,6 @@ function tickClock() {
     $('bar').style.width = '0%';
     return;
   }
-  if (state.due) {
-    $('countdown').textContent = 'NOW';
-    $('bar').style.width = '100%';
-    return;
-  }
   const leftSec = Math.max(0, Math.ceil((state.nextDueAt - Date.now()) / 1000));
   const mins = String(Math.floor(leftSec / 60)).padStart(2, '0');
   const secs = String(leftSec % 60).padStart(2, '0');
@@ -213,24 +205,21 @@ async function send(msg) {
   return chrome.runtime.sendMessage(msg);
 }
 
-function celebrate(el) {
-  el.classList.remove('celebrate');
-  void el.offsetWidth;
-  el.classList.add('celebrate');
+function celebrate() {
+  const card = $('stageCard');
+  card.classList.remove('celebrate');
+  void card.offsetWidth;
+  card.classList.add('celebrate');
 }
 
 async function finishBreak() {
   const res = await send({ type: 'complete' });
   if (res?.state) {
     state = { ...DEFAULTS, ...res.state };
-    flashNote = res.unlocked
-      ? `Treat unlocked: ${res.reward}`
-      : 'Nice posture reset! +10 XP';
     render();
     tickClock();
-    $('encourage').textContent = flashNote;
-    playChime(res.unlocked);
-    celebrate($('reminderCard'));
+    playChime(true);
+    celebrate();
   }
 }
 
@@ -266,30 +255,33 @@ async function load() {
 $('tabHome').addEventListener('click', () => setTab('home'));
 $('tabSettings').addEventListener('click', () => setTab('settings'));
 
-// Home actions
+// Work panel actions
 $('workBtn').addEventListener('click', async () => {
-  if (state.working) {
-    const res = await send({ type: 'stop' });
-    if (res?.state) state = { ...DEFAULTS, ...res.state };
-    flashNote = 'Paused. Rest easy.';
-  } else {
-    const res = await send({ type: 'start', interval: state.interval, enabled: state.enabled });
-    if (res?.state) state = { ...DEFAULTS, ...res.state };
-    flashNote = `Session on · next reset in ${state.interval}m`;
+  const res = await send(state.working
+    ? { type: 'stop' }
+    : { type: 'start', interval: state.interval, enabled: state.enabled });
+  if (res?.state) {
+    state = { ...DEFAULTS, ...res.state };
+    render();
+    tickClock();
   }
-  render();
-  tickClock();
-  $('encourage').textContent = flashNote;
 });
 
+$('breakNowBtn').addEventListener('click', async () => {
+  const res = await send({ type: 'triggerBreak' });
+  if (res?.state) {
+    state = { ...DEFAULTS, ...res.state };
+    render();
+  }
+});
+
+// Break panel actions
 $('skipBtn').addEventListener('click', async () => {
   stopGuide();
   const res = await send({ type: 'skipMove' });
   if (res?.state) {
     state = { ...DEFAULTS, ...res.state };
-    flashNote = `Next exercise: ${currentMove().name}`;
     render();
-    $('encourage').textContent = flashNote;
   }
 });
 
@@ -305,10 +297,8 @@ $('snoozeBtn').addEventListener('click', async () => {
   const res = await send({ type: 'snooze', minutes: 5 });
   if (res?.state) {
     state = { ...DEFAULTS, ...res.state };
-    flashNote = 'Snoozed for 5 minutes';
     render();
     tickClock();
-    $('encourage').textContent = flashNote;
   }
 });
 
@@ -356,10 +346,12 @@ $('includeExtras').addEventListener('change', async (e) => {
 
 $('testNotifBtn').addEventListener('click', async () => {
   await send({ type: 'testNotification' });
-  setTab('home');
-  flashNote = 'Mew~ Time to move!';
-  $('encourage').textContent = flashNote;
-  triggerDancePreview();
+  const res = await send({ type: 'triggerBreak' });
+  if (res?.state) {
+    state = { ...DEFAULTS, ...res.state };
+    setTab('home');
+    render();
+  }
 });
 
 $('resetBtn').addEventListener('click', async () => {
@@ -378,7 +370,6 @@ $('resetBtn').addEventListener('click', async () => {
   const res = await send({ type: 'resetStats' });
   if (res?.state) {
     state = { ...DEFAULTS, ...res.state };
-    flashNote = '';
     $('settingsNote').textContent = 'Stats reset';
     render();
   }
