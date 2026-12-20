@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "PosturePal — Cute Cat Posture Breaks",
+  "version": "1.5.0",
+  "description": "A minimal, cute cat companion for gentle chin tucks, wall angels, and easy 30-second posture resets.",
+  "permissions": ["alarms", "notifications", "storage", "offscreen"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PosturePal",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
