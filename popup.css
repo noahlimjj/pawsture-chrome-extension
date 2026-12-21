@@ -165,7 +165,9 @@ h1 {
 .screen-glow,
 .cow-spine,
 .cow-head,
-.cow-tail {
+.cow-tail,
+.ct-head,
+.ct-arrow {
   transform-box: fill-box;
 }
 
@@ -176,7 +178,6 @@ h1 {
 .face-sad,
 .laptop-prop,
 .treat-prop,
-.hint-arrow,
 .dance-notes,
 .happy-heart,
 .breath-arcs,
@@ -184,6 +185,8 @@ h1 {
 .tilt-arcs,
 .angel-arms,
 .cat-cow-scene,
+.chin-tuck-scene,
+.wall-bg,
 .tap-tick-l,
 .tap-tick-r,
 .screen-glow {
@@ -256,6 +259,7 @@ h1 {
 
 /* Speech tag visibility */
 .cat-stage[data-mode="dancing"] .speech-tag,
+.cat-stage[data-mode="exercise"] .speech-tag,
 .cat-stage[data-mood="happy"][data-mode="working"] .speech-tag,
 .cat-stage[data-mood="happy"][data-mode="idle"] .speech-tag,
 .cat-stage[data-mood="angry"][data-mode="working"] .speech-tag,
@@ -361,16 +365,18 @@ h1 {
 }
 
 /* MODE: Guided 30s Posture Exercise Animations */
-.cat-stage[data-mode="exercise"][data-move="chin-tuck"] .cat-head {
-  transform-origin: center bottom;
-  animation: cat-chin-tuck 3s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+.cat-stage[data-mode="exercise"][data-move="chin-tuck"] .cat-body {
+  display: none;
 }
-.cat-stage[data-mode="exercise"][data-move="chin-tuck"] .cat-torso {
-  animation: chin-tall 3s ease-in-out infinite;
-}
-.cat-stage[data-mode="exercise"][data-move="chin-tuck"] .hint-arrow {
+.cat-stage[data-mode="exercise"][data-move="chin-tuck"] .chin-tuck-scene {
   display: block;
-  animation: arrow-nudge 3s ease-in-out infinite;
+}
+.cat-stage[data-mode="exercise"][data-move="chin-tuck"] .ct-head {
+  transform-origin: center bottom;
+  animation: ct-retract 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.cat-stage[data-mode="exercise"][data-move="chin-tuck"] .ct-arrow {
+  animation: ct-arrow 3.2s ease-in-out infinite;
 }
 
 /* Wall Angels: crisp bent-elbow W -> Y glide! */
@@ -378,6 +384,7 @@ h1 {
 .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-right {
   display: none;
 }
+.cat-stage[data-mode="exercise"][data-move="wall-angels"] .wall-bg,
 .cat-stage[data-mode="exercise"][data-move="wall-angels"] .angel-arms {
   display: block;
 }
@@ -514,9 +521,14 @@ h1 {
   50% { transform: translateX(1.5px); }
 }
 
-@keyframes chin-tall {
-  0%, 100% { transform: scaleY(1); }
-  40%, 65% { transform: scaleY(1.04); }
+@keyframes ct-retract {
+  0%, 100% { transform: translateX(-6px); }
+  40%, 68% { transform: translateX(5px); }
+}
+
+@keyframes ct-arrow {
+  0%, 100% { opacity: 0.35; transform: translateX(-2px); }
+  40%, 68% { opacity: 1; transform: translateX(3px); }
 }
 
 @keyframes wall-angel-l {

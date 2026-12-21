@@ -140,7 +140,7 @@ function render() {
   // Determine cat stage mode: 'exercise' | 'dancing' | 'working' | 'idle'
   let mode = state.working ? 'working' : 'idle';
   if (state.due) {
-    mode = isGuiding ? 'exercise' : 'dancing';
+    mode = 'exercise';
   }
 
   const stage = $('catStage');
@@ -148,7 +148,7 @@ function render() {
   stage.dataset.mood = state.due ? (moodKey === 'angry' || moodKey === 'sad' ? moodKey : 'neutral') : moodKey;
   stage.dataset.move = move.id || 'chin-tuck';
 
-  $('speechTag').textContent = mode === 'dancing' ? 'mew~' : moodInfo.tag;
+  $('speechTag').textContent = mode === 'exercise' ? 'follow me~' : (mode === 'dancing' ? 'mew~' : moodInfo.tag);
   $('stageCard').classList.toggle('is-due', Boolean(state.due));
 
   // Toggle Work Panel vs Break Panel (hide exercise while working!)
