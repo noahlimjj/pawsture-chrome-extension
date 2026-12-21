@@ -304,8 +304,8 @@
       .btn-guide.running { background: #9c6e6e; color: #fff; border-color: #9c6e6e; }
 
       /* SVG Animation States */
-      .cat-body,.cat-shadow,.cat-head,.cat-torso,.cat-arm-left,.cat-arm-right,.cat-tail,.cat-ear-left,.cat-ear-right,.eyes-blink,.teardrop,.anger-mark,.happy-heart,.note-1,.note-2,.spark-1,.spark-2 { transform-box: fill-box; }
-      .face-neutral,.face-happy,.face-angry,.face-sad,.laptop-prop,.treat-prop,.hint-arrow,.dance-notes,.happy-heart,.type-sparks { display: none; }
+      .cat-body,.cat-shadow,.cat-head,.cat-torso,.cat-arm-left,.cat-arm-right,.angel-left,.angel-right,.cat-tail,.cat-ear-left,.cat-ear-right,.eyes-blink,.eyes-scan,.teardrop,.anger-mark,.happy-heart,.note-1,.note-2,.type-paw-left,.type-paw-right,.tap-tick-l,.tap-tick-r,.screen-glow,.cow-spine,.cow-head,.cow-tail { transform-box: fill-box; }
+      .face-neutral,.face-happy,.face-angry,.face-sad,.laptop-prop,.treat-prop,.hint-arrow,.dance-notes,.happy-heart,.breath-arcs,.roll-arcs,.tilt-arcs,.angel-arms,.cat-cow-scene,.tap-tick-l,.tap-tick-r,.screen-glow { display: none; }
 
       .cat-stage[data-mood="neutral"] .face-neutral { display: block; }
       .cat-stage[data-mood="happy"] .face-happy { display: block; }
@@ -318,7 +318,13 @@
 
       .cat-stage[data-mode="idle"] .laptop-prop,
       .cat-stage[data-mode="working"] .laptop-prop { display: block; }
-      .cat-stage[data-mode="working"] .type-sparks { display: block; }
+      .cat-stage[data-mode="idle"] .cat-arm-left,
+      .cat-stage[data-mode="idle"] .cat-arm-right,
+      .cat-stage[data-mode="working"] .cat-arm-left,
+      .cat-stage[data-mode="working"] .cat-arm-right { display: none; }
+      .cat-stage[data-mode="working"] .tap-tick-l,
+      .cat-stage[data-mode="working"] .tap-tick-r,
+      .cat-stage[data-mode="working"] .screen-glow { display: block; }
 
       .cat-stage[data-mood="happy"][data-mode="idle"] .treat-prop,
       .cat-stage[data-mood="happy"][data-mode="working"] .treat-prop,
@@ -334,10 +340,13 @@
       .cat-stage[data-mood="sad"][data-mode="working"] .speech-tag,
       .cat-stage[data-mood="sad"][data-mode="idle"] .speech-tag { opacity: 1; }
 
-      .cat-stage[data-mode="working"] .cat-arm-left { transform-origin: right top; animation: typeL 0.34s ease-in-out infinite; }
-      .cat-stage[data-mode="working"] .cat-arm-right { transform-origin: left top; animation: typeR 0.34s ease-in-out infinite; }
-      .spark-1 { animation: spark 0.68s ease-out infinite; }
-      .spark-2 { animation: spark 0.68s ease-out 0.34s infinite; }
+      .cat-stage[data-mode="working"] .type-paw-left { transform-origin: center center; animation: pawTapL 0.36s cubic-bezier(0.4,0,0.2,1) infinite; }
+      .cat-stage[data-mode="working"] .type-paw-right { transform-origin: center center; animation: pawTapR 0.36s cubic-bezier(0.4,0,0.2,1) infinite; }
+      .cat-stage[data-mode="working"] .tap-tick-l { animation: tickPop 0.36s ease-out infinite; }
+      .cat-stage[data-mode="working"] .tap-tick-r { animation: tickPop 0.36s ease-out 0.18s infinite; }
+      .cat-stage[data-mode="working"] .screen-glow { animation: glowPulse 2s ease-in-out infinite; }
+      .cat-stage[data-mode="working"] .eyes-scan { animation: eyeRead 3.4s ease-in-out infinite; }
+      .cat-stage[data-mode="working"] .cat-head { transform-origin: center bottom; animation: workNod 1.8s ease-in-out infinite; }
 
       .cat-stage[data-mood="angry"] .cat-tail { animation: tailFast 0.36s ease-in-out infinite; }
       .cat-stage[data-mood="sad"] .cat-ear-left { transform-origin: right bottom; transform: rotate(-18deg); }
@@ -354,22 +363,34 @@
 
       .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .cat-head { transform-origin: center bottom; animation: chinTuck 3s ease-in-out infinite; }
       .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .hint-arrow { display: block; }
-      .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-left { transform-origin: right top; animation: angelL 3.2s ease-in-out infinite; }
-      .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-right { transform-origin: left top; animation: angelR 3.2s ease-in-out infinite; }
-      .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-arm-left { transform-origin: right top; animation: rollL 2.4s linear infinite; }
-      .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-arm-right { transform-origin: left top; animation: rollR 2.4s linear infinite; }
+      .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-left,
+      .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-right { display: none; }
+      .cat-stage[data-mode="exercise"][data-move="wall-angels"] .angel-arms { display: block; }
+      .cat-stage[data-mode="exercise"][data-move="wall-angels"] .angel-left { transform-origin: right bottom; animation: wallAngelL 3.2s ease-in-out infinite; }
+      .cat-stage[data-mode="exercise"][data-move="wall-angels"] .angel-right { transform-origin: left bottom; animation: wallAngelR 3.2s ease-in-out infinite; }
+      .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .roll-arcs { display: block; }
+      .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-arm-left { transform-origin: right top; animation: rollL 2.2s linear infinite; }
+      .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-arm-right { transform-origin: left top; animation: rollR 2.2s linear infinite; }
+      .cat-stage[data-mode="exercise"][data-move="chest-opener"] .breath-arcs { display: block; }
       .cat-stage[data-mode="exercise"][data-move="chest-opener"] .cat-arm-left { transform-origin: right top; animation: openL 3.4s ease-in-out infinite; }
       .cat-stage[data-mode="exercise"][data-move="chest-opener"] .cat-arm-right { transform-origin: left top; animation: openR 3.4s ease-in-out infinite; }
-      .cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-torso { animation: catCow 3.4s ease-in-out infinite; }
+      .cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-body { display: none; }
+      .cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-cow-scene { display: block; }
+      .cat-stage[data-mode="exercise"][data-move="cat-cow"] .cow-spine { transform-origin: center bottom; animation: cowArch 3.4s ease-in-out infinite; }
+      .cat-stage[data-mode="exercise"][data-move="cat-cow"] .cow-head { transform-origin: right center; animation: cowHead 3.4s ease-in-out infinite; }
+      .cat-stage[data-mode="exercise"][data-move="neck-tilt"] .tilt-arcs { display: block; }
       .cat-stage[data-mode="exercise"][data-move="neck-tilt"] .cat-head { transform-origin: center bottom; animation: neckTilt 4s ease-in-out infinite; }
 
       @keyframes blink { 0%,92%,100%{transform:scaleY(1)} 96%{transform:scaleY(0.1)} }
       @keyframes breathe { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.03)} }
       @keyframes tail { 0%,100%{transform:rotate(0)} 50%{transform:rotate(9deg)} }
       @keyframes tailFast { 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(18deg)} }
-      @keyframes typeL { 0%,100%{transform:translateY(0) rotate(-4deg)} 50%{transform:translateY(-5px) rotate(7deg)} }
-      @keyframes typeR { 0%,100%{transform:translateY(-5px) rotate(-7deg)} 50%{transform:translateY(0) rotate(4deg)} }
-      @keyframes spark { 0%{transform:translateY(0) scale(.4);opacity:0} 35%{opacity:.9} 100%{transform:translateY(-8px) scale(1);opacity:0} }
+      @keyframes pawTapL { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px) scaleY(1.08)} }
+      @keyframes pawTapR { 0%,100%{transform:translateY(-6px) scaleY(1.08)} 50%{transform:translateY(0)} }
+      @keyframes tickPop { 0%{opacity:0;transform:translateY(2px)} 45%{opacity:1;transform:translateY(-2px)} 100%{opacity:0;transform:translateY(-5px)} }
+      @keyframes glowPulse { 0%,100%{opacity:.45} 50%{opacity:.9} }
+      @keyframes eyeRead { 0%,100%{transform:translateX(-1.5px)} 50%{transform:translateX(1.5px)} }
+      @keyframes workNod { 0%,100%{transform:translateY(0)} 50%{transform:translateY(1.8px)} }
       @keyframes floatHeart { 0%{transform:translateY(4px) scale(.75);opacity:0} 30%{opacity:1} 100%{transform:translateY(-10px) scale(1.05);opacity:0} }
       @keyframes tearFall { 0%{transform:translateY(-2px);opacity:0} 25%{opacity:1} 85%{transform:translateY(6px);opacity:.9} 100%{transform:translateY(9px);opacity:0} }
       @keyframes danceHop { 0%,100%{transform:translateY(0) scale(1.04,.95) rotate(-3deg)} 25%,75%{transform:translateY(-8px) scale(.96,1.05)} 50%{transform:translateY(0) scale(1.04,.95) rotate(3deg)} }
@@ -377,13 +398,14 @@
       @keyframes danceArmR { 0%,100%{transform:rotate(-102deg)} 50%{transform:rotate(-24deg)} }
       @keyframes noteDrift { 0%,100%{transform:translateY(2px);opacity:.45} 50%{transform:translateY(-6px);opacity:1} }
       @keyframes chinTuck { 0%,100%{transform:translateX(4.5px)} 40%,65%{transform:translateX(-4.5px)} }
-      @keyframes angelL { 0%,100%{transform:rotate(22deg)} 50%{transform:rotate(118deg) translateY(-5px)} }
-      @keyframes angelR { 0%,100%{transform:rotate(-22deg)} 50%{transform:rotate(-118deg) translateY(-5px)} }
+      @keyframes wallAngelL { 0%,100%{transform:translateY(3px) rotate(-4deg)} 45%,60%{transform:translateY(-13px) rotate(14deg) scaleY(1.12)} }
+      @keyframes wallAngelR { 0%,100%{transform:translateY(3px) rotate(4deg)} 45%,60%{transform:translateY(-13px) rotate(-14deg) scaleY(1.12)} }
       @keyframes rollL { 0%{transform:translate(0,0)} 25%{transform:translate(-2px,-6px)} 50%{transform:translate(3px,-5px)} 75%{transform:translate(2px,1px)} 100%{transform:translate(0,0)} }
       @keyframes rollR { 0%{transform:translate(0,0)} 25%{transform:translate(2px,-6px)} 50%{transform:translate(-3px,-5px)} 75%{transform:translate(-2px,1px)} 100%{transform:translate(0,0)} }
       @keyframes openL { 0%,100%{transform:rotate(0)} 50%{transform:rotate(62deg)} }
       @keyframes openR { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-62deg)} }
-      @keyframes catCow { 0%,100%{transform:scaleY(1)} 45%{transform:scaleY(1.09) translateY(-2px)} 80%{transform:scaleY(.93) translateY(2px)} }
+      @keyframes cowArch { 0%,100%{transform:scaleY(1)} 42%{transform:scaleY(1.16) translateY(-4px)} 78%{transform:scaleY(.88) translateY(3px)} }
+      @keyframes cowHead { 0%,100%{transform:rotate(0)} 42%{transform:rotate(-10deg) translateY(2px)} 78%{transform:rotate(10deg) translateY(-3px)} }
       @keyframes neckTilt { 0%,100%{transform:rotate(0)} 25%{transform:rotate(16deg)} 50%{transform:rotate(0)} 75%{transform:rotate(-16deg)} }
     </style>
 
@@ -419,7 +441,41 @@
               <path d="M98 28 C98 25.5 95.5 24 93.8 25.8 C92.2 24 89.6 25.5 89.6 28 C89.6 31.2 93.8 33.8 93.8 33.8 C93.8 33.8 98 31.2 98 28 Z" fill="#e59c9c"/>
             </g>
             <g class="hint-arrow">
-              <path d="M24 44 H35 M28 40 L23 44 L28 48" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="66" y1="12" x2="66" y2="96" stroke="#e4d2d0" stroke-width="1.6" stroke-dasharray="3 3"/>
+              <path d="M22 43 H34 M27 39 L21 43 L27 47" stroke="#b88b8b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g class="breath-arcs">
+              <path d="M22 58 Q15 68 22 78" stroke="#cfa7a7" stroke-width="2.2" stroke-linecap="round"/>
+              <path d="M110 58 Q117 68 110 78" stroke="#cfa7a7" stroke-width="2.2" stroke-linecap="round"/>
+            </g>
+            <g class="roll-arcs">
+              <path d="M32 54 A10 10 0 0 1 44 48" stroke="#cfa7a7" stroke-width="2" stroke-linecap="round"/>
+              <path d="M100 54 A10 10 0 0 0 88 48" stroke="#cfa7a7" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <g class="tilt-arcs">
+              <path d="M35 28 Q31 35 34 42" stroke="#cfa7a7" stroke-width="2" stroke-linecap="round"/>
+              <path d="M97 28 Q101 35 98 42" stroke="#cfa7a7" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <g class="cat-cow-scene">
+              <path d="M84 74 L86 94 C86 96 89 96 92 95" stroke="#231f20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M92 73 L95 94 C95 96 98 96 100 95" stroke="#231f20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path class="cow-tail" d="M94 60 C106 52 108 32 97 26 C90 23 84 29 86 35" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
+              <g class="cow-spine">
+                <path d="M39 76 C47 64 58 54 74 54 C88 54 96 63 95 75 C94 83 84 85 75 84 C64 83 54 88 42 89 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linejoin="round"/>
+                <path d="M68 55 L66 63 M75 55 L73 63" stroke="#b88b8b" stroke-width="2.6" stroke-linecap="round"/>
+              </g>
+              <path d="M44 82 L22 93 C19 94 19 96 23 96 L46 92" fill="#ffffff" stroke="#231f20" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <g class="cow-head">
+                <path d="M35 61 L33 48 L44 55 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+                <path d="M46 57 L53 47 L56 59 Z" fill="#ffffff" stroke="#231f20" stroke-width="2.6" stroke-linejoin="round"/>
+                <ellipse cx="42" cy="69" rx="14.5" ry="12" fill="#ffffff" stroke="#231f20" stroke-width="2.8"/>
+                <path d="M39 58 L40 62 M43 57.5 L43 62" stroke="#b88b8b" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="36.5" cy="68.5" r="2" fill="#231f20"/>
+                <circle cx="46.5" cy="69.5" r="2" fill="#231f20"/>
+                <path d="M40 72.5 Q41.5 74.2 43 72.5 Z" fill="#231f20"/>
+                <path d="M38.5 74.8 Q41.5 77.2 44.5 74.8" stroke="#231f20" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+                <path d="M29 70 L22 68.5 M29 73 L22 74" stroke="#231f20" stroke-width="1.6" stroke-linecap="round"/>
+              </g>
             </g>
             <g class="cat-body">
               <path class="cat-tail" d="M82 82 C97 80 103 65 97 53" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
@@ -434,6 +490,16 @@
               <g class="cat-arm-right">
                 <path d="M81 62 C90 63 96 69 93 76" stroke="#231f20" stroke-width="3" stroke-linecap="round"/>
                 <circle cx="93" cy="77" r="3.5" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+              </g>
+              <g class="angel-arms">
+                <g class="angel-left">
+                  <path d="M50 61 L35 61 L33 44" stroke="#231f20" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="33" cy="43" r="3.5" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+                </g>
+                <g class="angel-right">
+                  <path d="M82 61 L97 61 L99 44" stroke="#231f20" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="99" cy="43" r="3.5" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+                </g>
               </g>
               <g class="cat-head">
                 <g class="cat-ear-left">
@@ -450,10 +516,12 @@
                 <path d="M84 43 L92 41.5 M84 46.5 L92 47.5" stroke="#231f20" stroke-width="1.8" stroke-linecap="round"/>
                 <g class="face-neutral">
                   <g class="eyes-blink">
-                    <ellipse cx="59" cy="41.5" rx="2.2" ry="2.8" fill="#231f20"/>
-                    <ellipse cx="73" cy="41.5" rx="2.2" ry="2.8" fill="#231f20"/>
-                    <circle cx="58.3" cy="40.4" r="0.7" fill="#ffffff"/>
-                    <circle cx="72.3" cy="40.4" r="0.7" fill="#ffffff"/>
+                    <g class="eyes-scan">
+                      <ellipse cx="59" cy="41.5" rx="2.2" ry="2.8" fill="#231f20"/>
+                      <ellipse cx="73" cy="41.5" rx="2.2" ry="2.8" fill="#231f20"/>
+                      <circle cx="58.3" cy="40.4" r="0.7" fill="#ffffff"/>
+                      <circle cx="72.3" cy="40.4" r="0.7" fill="#ffffff"/>
+                    </g>
                   </g>
                   <path d="M64.5 45.2 Q66 47.2 67.5 45.2 Q66 44.2 64.5 45.2 Z" fill="#231f20"/>
                   <path d="M63 47.8 Q66 50.2 69 47.8" stroke="#231f20" stroke-width="2" stroke-linecap="round" fill="none"/>
@@ -490,16 +558,21 @@
               </g>
             </g>
             <g class="laptop-prop">
-              <g class="type-sparks">
-                <circle class="spark-1" cx="45" cy="70" r="1.6" fill="#b88b8b"/>
-                <circle class="spark-2" cx="87" cy="68" r="1.6" fill="#b88b8b"/>
+              <ellipse class="screen-glow" cx="66" cy="70" rx="22" ry="9" fill="#f7e6e4"/>
+              <path d="M36 96 L96 96 L91 89 L41 89 Z" fill="#e8dedd" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
+              <rect x="48" y="73" width="36" height="22" rx="3.5" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
+              <circle cx="66" cy="84" r="2.4" fill="#b88b8b"/>
+              <circle cx="62.5" cy="81" r="1.1" fill="#b88b8b"/>
+              <circle cx="66" cy="79.8" r="1.1" fill="#b88b8b"/>
+              <circle cx="69.5" cy="81" r="1.1" fill="#b88b8b"/>
+              <g class="type-paw-left">
+                <ellipse cx="44" cy="87" rx="5.2" ry="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.2"/>
+                <path class="tap-tick-l" d="M37 80 L34 77 M40 78 L39 74" stroke="#b88b8b" stroke-width="1.8" stroke-linecap="round"/>
               </g>
-              <path d="M38 95 L94 95 L90 89 L42 89 Z" fill="#e8dedd" stroke="#231f20" stroke-width="2.2" stroke-linejoin="round"/>
-              <rect x="48" y="72" width="36" height="22" rx="3.5" fill="#ffffff" stroke="#231f20" stroke-width="2.4"/>
-              <circle cx="66" cy="83" r="2.4" fill="#b88b8b"/>
-              <circle cx="62.5" cy="80" r="1.1" fill="#b88b8b"/>
-              <circle cx="66" cy="78.8" r="1.1" fill="#b88b8b"/>
-              <circle cx="69.5" cy="80" r="1.1" fill="#b88b8b"/>
+              <g class="type-paw-right">
+                <ellipse cx="88" cy="87" rx="5.2" ry="3.8" fill="#ffffff" stroke="#231f20" stroke-width="2.2"/>
+                <path class="tap-tick-r" d="M95 80 L98 77 M92 78 L93 74" stroke="#b88b8b" stroke-width="1.8" stroke-linecap="round"/>
+              </g>
             </g>
             <g class="treat-prop">
               <path d="M96 94 L115 94 L112 87 L99 87 Z" fill="#f5ebeb" stroke="#231f20" stroke-width="2.1" stroke-linejoin="round"/>

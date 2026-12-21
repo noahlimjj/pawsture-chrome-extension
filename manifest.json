@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Pawsture — Desk Cat Posture Breaks",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Stretch to feed your desk cat. Tiny always-on cat on the right edge of your browser that meows and dances for posture breaks.",
   "permissions": ["alarms", "notifications", "storage", "offscreen"],
   "background": {

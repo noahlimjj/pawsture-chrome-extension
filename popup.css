@@ -146,17 +146,26 @@ h1 {
 .cat-torso,
 .cat-arm-left,
 .cat-arm-right,
+.angel-left,
+.angel-right,
 .cat-tail,
 .cat-ear-left,
 .cat-ear-right,
 .eyes-blink,
+.eyes-scan,
 .teardrop,
 .anger-mark,
 .happy-heart,
 .note-1,
 .note-2,
-.spark-1,
-.spark-2 {
+.type-paw-left,
+.type-paw-right,
+.tap-tick-l,
+.tap-tick-r,
+.screen-glow,
+.cow-spine,
+.cow-head,
+.cow-tail {
   transform-box: fill-box;
 }
 
@@ -171,7 +180,13 @@ h1 {
 .dance-notes,
 .happy-heart,
 .breath-arcs,
-.type-sparks {
+.roll-arcs,
+.tilt-arcs,
+.angel-arms,
+.cat-cow-scene,
+.tap-tick-l,
+.tap-tick-r,
+.screen-glow {
   display: none;
 }
 
@@ -211,8 +226,18 @@ h1 {
   display: block;
 }
 
-/* Show typing sparks while working */
-.cat-stage[data-mode="working"] .type-sparks {
+/* Hide side arms while typing so visible typing paws shine cleanly */
+.cat-stage[data-mode="idle"] .cat-arm-left,
+.cat-stage[data-mode="idle"] .cat-arm-right,
+.cat-stage[data-mode="working"] .cat-arm-left,
+.cat-stage[data-mode="working"] .cat-arm-right {
+  display: none;
+}
+
+/* Show typing sparks & screen glow while working */
+.cat-stage[data-mode="working"] .tap-tick-l,
+.cat-stage[data-mode="working"] .tap-tick-r,
+.cat-stage[data-mode="working"] .screen-glow {
   display: block;
 }
 
@@ -240,24 +265,30 @@ h1 {
   opacity: 1;
 }
 
-/* MODE: Working on laptop */
-.cat-stage[data-mode="working"] .cat-arm-left {
-  transform-origin: right top;
-  animation: type-left 0.34s ease-in-out infinite;
+/* MODE: Working on laptop (visible tapping paws + reading eye scan + glow!) */
+.cat-stage[data-mode="working"] .type-paw-left {
+  transform-origin: center center;
+  animation: paw-tap-l 0.36s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
-.cat-stage[data-mode="working"] .cat-arm-right {
-  transform-origin: left top;
-  animation: type-right 0.34s ease-in-out infinite;
+.cat-stage[data-mode="working"] .type-paw-right {
+  transform-origin: center center;
+  animation: paw-tap-r 0.36s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.cat-stage[data-mode="working"] .tap-tick-l {
+  animation: tick-pop 0.36s ease-out infinite;
+}
+.cat-stage[data-mode="working"] .tap-tick-r {
+  animation: tick-pop 0.36s ease-out 0.18s infinite;
+}
+.cat-stage[data-mode="working"] .screen-glow {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+.cat-stage[data-mode="working"] .eyes-scan {
+  animation: eye-read 3.4s ease-in-out infinite;
 }
 .cat-stage[data-mode="working"] .cat-head {
   transform-origin: center bottom;
-  animation: work-nod 2.2s ease-in-out infinite;
-}
-.spark-1 {
-  animation: spark-pop 0.68s ease-out infinite;
-}
-.spark-2 {
-  animation: spark-pop 0.68s ease-out 0.34s infinite;
+  animation: work-nod 1.8s ease-in-out infinite;
 }
 
 /* MOOD: Happy */
@@ -334,29 +365,48 @@ h1 {
   transform-origin: center bottom;
   animation: cat-chin-tuck 3s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
+.cat-stage[data-mode="exercise"][data-move="chin-tuck"] .cat-torso {
+  animation: chin-tall 3s ease-in-out infinite;
+}
 .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .hint-arrow {
   display: block;
   animation: arrow-nudge 3s ease-in-out infinite;
 }
 
-.cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-left {
-  transform-origin: right top;
-  animation: cat-angel-left 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-}
+/* Wall Angels: crisp bent-elbow W -> Y glide! */
+.cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-left,
 .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-right {
-  transform-origin: left top;
-  animation: cat-angel-right 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  display: none;
+}
+.cat-stage[data-mode="exercise"][data-move="wall-angels"] .angel-arms {
+  display: block;
+}
+.cat-stage[data-mode="exercise"][data-move="wall-angels"] .angel-left {
+  transform-origin: right bottom;
+  animation: wall-angel-l 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.cat-stage[data-mode="exercise"][data-move="wall-angels"] .angel-right {
+  transform-origin: left bottom;
+  animation: wall-angel-r 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
+/* Shoulder Rolls: big circular shoulder loop + guide arcs */
+.cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .roll-arcs {
+  display: block;
+}
 .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-arm-left {
   transform-origin: right top;
-  animation: cat-roll-left 2.4s linear infinite;
+  animation: cat-roll-left 2.2s linear infinite;
 }
 .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-arm-right {
   transform-origin: left top;
-  animation: cat-roll-right 2.4s linear infinite;
+  animation: cat-roll-right 2.2s linear infinite;
+}
+.cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-torso {
+  animation: shrug-torso 2.2s ease-in-out infinite;
 }
 
+/* Chest Opener: wide open stretch + pulsing breath arcs */
 .cat-stage[data-mode="exercise"][data-move="chest-opener"] .breath-arcs {
   display: block;
   animation: breath-glow 3.4s ease-in-out infinite;
@@ -373,14 +423,30 @@ h1 {
   animation: chest-expand 3.4s ease-in-out infinite;
 }
 
-.cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-torso {
-  animation: cat-cow-spine 3.4s ease-in-out infinite;
+/* Seated Cat-Cow: switches to dedicated side-profile stretching cat! */
+.cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-body {
+  display: none;
 }
-.cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-head {
+.cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-cow-scene {
+  display: block;
+}
+.cat-stage[data-mode="exercise"][data-move="cat-cow"] .cow-spine {
   transform-origin: center bottom;
-  animation: cat-cow-head 3.4s ease-in-out infinite;
+  animation: cow-arch-dip 3.4s ease-in-out infinite;
+}
+.cat-stage[data-mode="exercise"][data-move="cat-cow"] .cow-head {
+  transform-origin: right center;
+  animation: cow-head-lift 3.4s ease-in-out infinite;
+}
+.cat-stage[data-mode="exercise"][data-move="cat-cow"] .cow-tail {
+  transform-origin: left bottom;
+  animation: tail-sway 2.4s ease-in-out infinite;
 }
 
+/* Neck Tilt: smooth ear-to-shoulder tilt + guide arcs */
+.cat-stage[data-mode="exercise"][data-move="neck-tilt"] .tilt-arcs {
+  display: block;
+}
 .cat-stage[data-mode="exercise"][data-move="neck-tilt"] .cat-head {
   transform-origin: center bottom;
   animation: cat-neck-tilt 4s ease-in-out infinite;
@@ -422,20 +488,62 @@ h1 {
   50% { transform: rotate(18deg); }
 }
 
-@keyframes type-left {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-5px) rotate(7deg); }
+@keyframes paw-tap-l {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-6px) scaleY(1.08); }
 }
 
-@keyframes type-right {
-  0%, 100% { transform: translateY(-5px) rotate(-7deg); }
-  50% { transform: translateY(0) rotate(4deg); }
+@keyframes paw-tap-r {
+  0%, 100% { transform: translateY(-6px) scaleY(1.08); }
+  50% { transform: translateY(0) scaleY(1); }
 }
 
-@keyframes spark-pop {
-  0% { transform: translateY(0) scale(0.4); opacity: 0; }
-  35% { opacity: 0.9; }
-  100% { transform: translateY(-9px) scale(1); opacity: 0; }
+@keyframes tick-pop {
+  0% { opacity: 0; transform: translateY(2px); }
+  45% { opacity: 1; transform: translateY(-2px); }
+  100% { opacity: 0; transform: translateY(-5px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes eye-read {
+  0%, 100% { transform: translateX(-1.5px); }
+  50% { transform: translateX(1.5px); }
+}
+
+@keyframes chin-tall {
+  0%, 100% { transform: scaleY(1); }
+  40%, 65% { transform: scaleY(1.04); }
+}
+
+@keyframes wall-angel-l {
+  0%, 100% { transform: translateY(3px) rotate(-4deg); }
+  45%, 60% { transform: translateY(-13px) rotate(14deg) scaleY(1.12); }
+}
+
+@keyframes wall-angel-r {
+  0%, 100% { transform: translateY(3px) rotate(4deg); }
+  45%, 60% { transform: translateY(-13px) rotate(-14deg) scaleY(1.12); }
+}
+
+@keyframes shrug-torso {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-2.5px); }
+}
+
+@keyframes cow-arch-dip {
+  0%, 100% { transform: scaleY(1) translateY(0); }
+  42% { transform: scaleY(1.16) translateY(-4px); }
+  78% { transform: scaleY(0.88) translateY(3px); }
+}
+
+@keyframes cow-head-lift {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  42% { transform: rotate(-10deg) translateY(2px); }
+  78% { transform: rotate(10deg) translateY(-3px); }
 }
 
 @keyframes work-nod {
