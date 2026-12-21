@@ -347,7 +347,18 @@ async function sendTestNotification() {
   });
 }
 
+async function configureSidePanel() {
+  try {
+    if (chrome.sidePanel?.setPanelBehavior) {
+      await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true });
+    }
+  } catch (err) {
+    console.warn('Side panel setup failed:', err);
+  }
+}
+
 chrome.runtime.onInstalled.addListener(async () => {
+  await configureSidePanel();
   const s = await getState();
   const currentPrompt = pickMove(0, s.includeExtras);
   await chrome.storage.local.set({
@@ -365,6 +376,7 @@ chrome.runtime.onInstalled.addListener(async () => {
 });
 
 chrome.runtime.onStartup.addListener(async () => {
+  await configureSidePanel();
   const s = await getState();
   if (s.working && s.enabled) {
     await startSession(s.interval, true);
@@ -372,6 +384,8 @@ chrome.runtime.onStartup.addListener(async () => {
     await updateBadge(s);
   }
 });
+
+configureSidePanel();
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name !== ALARM) return;

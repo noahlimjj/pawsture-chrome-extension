@@ -13,9 +13,11 @@
   --rose-deep: #9c6e6e;
 }
 
+html,
 body {
   margin: 0;
-  width: 288px;
+  width: 100%;
+  min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
   font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
@@ -23,7 +25,10 @@ body {
 }
 
 .app {
-  padding: 12px 13px 11px;
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto;
+  padding: 14px 14px 16px;
   background: var(--bg);
 }
 
@@ -32,24 +37,24 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .brand-cat {
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
   object-fit: cover;
 }
 
 h1 {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.3px;
   margin: 0;
@@ -68,7 +73,7 @@ h1 {
   background: transparent;
   color: var(--muted);
   font: 700 10.5px inherit;
-  padding: 4px 9px;
+  padding: 4.5px 10px;
   border-radius: 7px;
   cursor: pointer;
 }
@@ -84,7 +89,7 @@ h1 {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 16px;
-  padding: 12px;
+  padding: 13px;
   box-shadow: 0 2px 8px #231f2008;
 }
 
@@ -94,83 +99,139 @@ h1 {
 }
 
 .stage-card.celebrate {
-  animation: pop 0.38s ease;
+  animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes pop {
   0% { transform: scale(1); }
-  50% { transform: scale(1.02); }
+  45% { transform: scale(1.025); }
   100% { transform: scale(1); }
 }
 
 /* Cat Stage */
 .cat-stage {
   position: relative;
-  height: 112px;
-  border-radius: 12px;
+  height: 128px;
+  border-radius: 13px;
   background: var(--bg);
   border: 1px solid #f2e8e6;
   display: grid;
   place-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   overflow: hidden;
 }
 
 .cat-svg {
-  width: 116px;
-  height: 100px;
+  width: 132px;
+  height: 112px;
 }
 
 .speech-tag {
   position: absolute;
-  top: 7px;
-  right: 9px;
-  font-size: 9px;
+  top: 8px;
+  right: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   color: var(--rose-deep);
   background: #fff;
   border: 1px solid #eadad8;
   border-radius: 99px;
-  padding: 2px 7px;
+  padding: 2px 8px;
   opacity: 0;
   pointer-events: none;
   z-index: 2;
 }
 
+.cat-body,
+.cat-shadow,
 .cat-head,
 .cat-torso,
 .cat-arm-left,
 .cat-arm-right,
 .cat-tail,
 .cat-ear-left,
-.cat-ear-right {
+.cat-ear-right,
+.eyes-blink,
+.teardrop,
+.anger-mark,
+.happy-heart,
+.note-1,
+.note-2,
+.spark-1,
+.spark-2 {
   transform-box: fill-box;
 }
 
-/* Expression visibility */
+/* Default hidden layers */
 .face-neutral,
 .face-happy,
 .face-angry,
 .face-sad,
 .laptop-prop,
 .treat-prop,
-.hint-arrow {
+.hint-arrow,
+.dance-notes,
+.happy-heart,
+.breath-arcs,
+.type-sparks {
   display: none;
 }
 
-/* Mood expressions */
+/* Expressions */
 .cat-stage[data-mood="neutral"] .face-neutral { display: block; }
 .cat-stage[data-mood="happy"] .face-happy { display: block; }
 .cat-stage[data-mood="angry"] .face-angry { display: block; }
 .cat-stage[data-mood="sad"] .face-sad { display: block; }
 
-/* Show happy fish bowl when happy & not exercising */
-.cat-stage[data-mood="happy"][data-mode="idle"] .treat-prop,
-.cat-stage[data-mood="happy"][data-mode="working"] .treat-prop {
+/* Natural blink for neutral eyes */
+.eyes-blink {
+  transform-origin: center center;
+  animation: natural-blink 4.6s ease-in-out infinite;
+}
+
+/* Gentle breathing torso in all resting states */
+.cat-torso {
+  transform-origin: center bottom;
+  animation: gentle-breathe 3.4s ease-in-out infinite;
+}
+
+/* Subtle ear twitch */
+.cat-ear-right {
+  transform-origin: left bottom;
+  animation: ear-twitch 5.8s ease-in-out infinite;
+}
+
+/* Tail idle sway */
+.cat-tail {
+  transform-origin: left bottom;
+  animation: tail-sway 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+/* Show laptop in idle & working */
+.cat-stage[data-mode="idle"] .laptop-prop,
+.cat-stage[data-mode="working"] .laptop-prop {
   display: block;
 }
 
-/* Show speech tag in special states */
+/* Show typing sparks while working */
+.cat-stage[data-mode="working"] .type-sparks {
+  display: block;
+}
+
+/* Show fish bowl & floating heart when fed/happy */
+.cat-stage[data-mood="happy"][data-mode="idle"] .treat-prop,
+.cat-stage[data-mood="happy"][data-mode="working"] .treat-prop,
+.cat-stage[data-mood="happy"][data-mode="idle"] .happy-heart,
+.cat-stage[data-mood="happy"][data-mode="working"] .happy-heart {
+  display: block;
+}
+
+.happy-heart {
+  transform-origin: center center;
+  animation: float-heart 2.2s ease-in-out infinite;
+}
+
+/* Speech tag visibility */
 .cat-stage[data-mode="dancing"] .speech-tag,
 .cat-stage[data-mood="happy"][data-mode="working"] .speech-tag,
 .cat-stage[data-mood="happy"][data-mode="idle"] .speech-tag,
@@ -181,151 +242,264 @@ h1 {
   opacity: 1;
 }
 
-/* Show laptop in idle & working modes */
-.cat-stage[data-mode="idle"] .laptop-prop,
-.cat-stage[data-mode="working"] .laptop-prop {
-  display: block;
-}
-
-/* Tail idle sway */
-.cat-tail {
-  transform-origin: left bottom;
-  animation: tail-sway 3.2s ease-in-out infinite;
-}
-
-/* MODE: Working on laptop (cute typing paws!) */
+/* MODE: Working on laptop */
 .cat-stage[data-mode="working"] .cat-arm-left {
   transform-origin: right top;
-  animation: type-left 0.42s ease-in-out infinite;
+  animation: type-left 0.34s ease-in-out infinite;
 }
-
 .cat-stage[data-mode="working"] .cat-arm-right {
   transform-origin: left top;
-  animation: type-right 0.42s ease-in-out infinite;
+  animation: type-right 0.34s ease-in-out infinite;
 }
-
 .cat-stage[data-mode="working"] .cat-head {
   transform-origin: center bottom;
-  animation: work-nod 2.4s ease-in-out infinite;
+  animation: work-nod 2.2s ease-in-out infinite;
+}
+.spark-1 {
+  animation: spark-pop 0.68s ease-out infinite;
+}
+.spark-2 {
+  animation: spark-pop 0.68s ease-out 0.34s infinite;
 }
 
-/* MOOD: Happy bounce */
+/* MOOD: Happy */
 .cat-stage[data-mood="happy"]:not([data-mode="exercise"]) .cat-head {
   transform-origin: center bottom;
-  animation: happy-bob 1.5s ease-in-out infinite;
+  animation: happy-bob 1.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
-/* MOOD: Angry thumping tail */
+/* MOOD: Angry */
 .cat-stage[data-mood="angry"] .cat-tail {
-  animation: tail-wag-fast 0.4s ease-in-out infinite;
+  animation: tail-wag-fast 0.36s ease-in-out infinite;
+}
+.cat-stage[data-mood="angry"] .anger-mark {
+  transform-origin: center center;
+  animation: anger-pulse 0.9s ease-in-out infinite;
+}
+.cat-stage[data-mood="angry"] .cat-head {
+  transform-origin: center bottom;
+  animation: angry-shake 2.4s ease-in-out infinite;
 }
 
-/* MOOD: Sad droopy ears & slump */
+/* MOOD: Sad */
 .cat-stage[data-mood="sad"] .cat-ear-left {
   transform-origin: right bottom;
-  transform: rotate(-16deg);
+  transform: rotate(-18deg);
 }
 .cat-stage[data-mood="sad"] .cat-ear-right {
   transform-origin: left bottom;
-  transform: rotate(16deg);
+  animation: none;
+  transform: rotate(18deg);
 }
 .cat-stage[data-mood="sad"] .cat-head {
-  transform: translateY(2px);
+  transform: translateY(2.5px);
+}
+.cat-stage[data-mood="sad"] .teardrop {
+  animation: tear-fall 1.9s ease-in infinite;
 }
 
-/* MODE: Dancing when it's time to move! */
-.cat-stage[data-mode="dancing"] .cat-svg {
-  animation: cat-dance-hop 0.7s ease-in-out infinite;
+/* MODE: Squash-and-stretch dancing when break is due! */
+.cat-stage[data-mode="dancing"] .dance-notes {
+  display: block;
+}
+.cat-stage[data-mode="dancing"] .cat-body {
+  transform-origin: center bottom;
+  animation: dance-squash-hop 0.76s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+.cat-stage[data-mode="dancing"] .cat-shadow {
+  transform-origin: center center;
+  animation: shadow-hop 0.76s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 .cat-stage[data-mode="dancing"] .cat-arm-left {
   transform-origin: right top;
-  animation: cat-dance-arm-l 0.7s ease-in-out infinite;
+  animation: cat-dance-arm-l 0.76s ease-in-out infinite;
 }
 .cat-stage[data-mode="dancing"] .cat-arm-right {
   transform-origin: left top;
-  animation: cat-dance-arm-r 0.7s ease-in-out infinite;
+  animation: cat-dance-arm-r 0.76s ease-in-out infinite;
 }
 .cat-stage[data-mode="dancing"] .cat-tail {
-  animation: tail-wag-fast 0.42s ease-in-out infinite;
+  animation: tail-wag-fast 0.38s ease-in-out infinite;
 }
 .cat-stage[data-mode="dancing"] .speech-tag {
   animation: tag-float 1.1s ease-in-out infinite;
 }
+.note-1 {
+  animation: note-drift 1.8s ease-in-out infinite;
+}
+.note-2 {
+  animation: note-drift 1.8s ease-in-out 0.6s infinite;
+}
 
-/* MODE: Guided 30s Exercise animations */
+/* MODE: Guided 30s Posture Exercise Animations */
 .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .cat-head {
   transform-origin: center bottom;
-  animation: cat-chin-tuck 2.8s ease-in-out infinite;
+  animation: cat-chin-tuck 3s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 .cat-stage[data-mode="exercise"][data-move="chin-tuck"] .hint-arrow {
   display: block;
-  animation: arrow-nudge 2.8s ease-in-out infinite;
+  animation: arrow-nudge 3s ease-in-out infinite;
 }
+
 .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-left {
   transform-origin: right top;
-  animation: cat-angel-left 3s ease-in-out infinite;
+  animation: cat-angel-left 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 .cat-stage[data-mode="exercise"][data-move="wall-angels"] .cat-arm-right {
   transform-origin: left top;
-  animation: cat-angel-right 3s ease-in-out infinite;
+  animation: cat-angel-right 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
+
 .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-arm-left {
   transform-origin: right top;
-  animation: cat-roll-left 2.4s ease-in-out infinite;
+  animation: cat-roll-left 2.4s linear infinite;
 }
 .cat-stage[data-mode="exercise"][data-move="shoulder-rolls"] .cat-arm-right {
   transform-origin: left top;
-  animation: cat-roll-right 2.4s ease-in-out infinite;
+  animation: cat-roll-right 2.4s linear infinite;
+}
+
+.cat-stage[data-mode="exercise"][data-move="chest-opener"] .breath-arcs {
+  display: block;
+  animation: breath-glow 3.4s ease-in-out infinite;
 }
 .cat-stage[data-mode="exercise"][data-move="chest-opener"] .cat-arm-left {
   transform-origin: right top;
-  animation: cat-open-left 3.2s ease-in-out infinite;
+  animation: cat-open-left 3.4s ease-in-out infinite;
 }
 .cat-stage[data-mode="exercise"][data-move="chest-opener"] .cat-arm-right {
   transform-origin: left top;
-  animation: cat-open-right 3.2s ease-in-out infinite;
+  animation: cat-open-right 3.4s ease-in-out infinite;
 }
+.cat-stage[data-mode="exercise"][data-move="chest-opener"] .cat-torso {
+  animation: chest-expand 3.4s ease-in-out infinite;
+}
+
 .cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-torso {
-  transform-origin: center bottom;
   animation: cat-cow-spine 3.4s ease-in-out infinite;
 }
 .cat-stage[data-mode="exercise"][data-move="cat-cow"] .cat-head {
   transform-origin: center bottom;
   animation: cat-cow-head 3.4s ease-in-out infinite;
 }
+
 .cat-stage[data-mode="exercise"][data-move="neck-tilt"] .cat-head {
   transform-origin: center bottom;
-  animation: cat-neck-tilt 3.6s ease-in-out infinite;
+  animation: cat-neck-tilt 4s ease-in-out infinite;
+}
+
+.cat-stage[data-mode="exercise"][data-move="eye-rest"] .eyes-blink {
+  animation: slow-eye-rest 3s ease-in-out infinite;
+}
+
+/* Keyframes */
+@keyframes natural-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+@keyframes slow-eye-rest {
+  0%, 35%, 65%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(0.12); }
+}
+
+@keyframes gentle-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.03); }
+}
+
+@keyframes ear-twitch {
+  0%, 86%, 100% { transform: rotate(0deg); }
+  90% { transform: rotate(9deg); }
+  94% { transform: rotate(-2deg); }
 }
 
 @keyframes tail-sway {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(8deg); }
+  50% { transform: rotate(9deg); }
 }
 
 @keyframes tail-wag-fast {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(16deg); }
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(18deg); }
 }
 
 @keyframes type-left {
   0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-4px) rotate(6deg); }
+  50% { transform: translateY(-5px) rotate(7deg); }
 }
 
 @keyframes type-right {
-  0%, 100% { transform: translateY(-4px) rotate(-6deg); }
+  0%, 100% { transform: translateY(-5px) rotate(-7deg); }
   50% { transform: translateY(0) rotate(4deg); }
+}
+
+@keyframes spark-pop {
+  0% { transform: translateY(0) scale(0.4); opacity: 0; }
+  35% { opacity: 0.9; }
+  100% { transform: translateY(-9px) scale(1); opacity: 0; }
 }
 
 @keyframes work-nod {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(1.5px); }
+  50% { transform: translateY(1.8px); }
 }
 
 @keyframes happy-bob {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-3px) rotate(2deg); }
+  0%, 100% { transform: translateY(0) rotate(-2.5deg); }
+  50% { transform: translateY(-3.5px) rotate(2.5deg); }
+}
+
+@keyframes float-heart {
+  0% { transform: translateY(4px) scale(0.75); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(-10px) scale(1.05); opacity: 0; }
+}
+
+@keyframes anger-pulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.75; }
+  50% { transform: scale(1.2); opacity: 1; }
+}
+
+@keyframes angry-shake {
+  0%, 82%, 100% { transform: translateX(0); }
+  86% { transform: translateX(-1.5px); }
+  90% { transform: translateX(1.5px); }
+  94% { transform: translateX(-1px); }
+}
+
+@keyframes tear-fall {
+  0% { transform: translateY(-2px) scale(0.6); opacity: 0; }
+  25% { opacity: 1; }
+  85% { transform: translateY(6px) scale(1); opacity: 0.9; }
+  100% { transform: translateY(9px) scale(0.7); opacity: 0; }
+}
+
+@keyframes dance-squash-hop {
+  0%, 100% { transform: translateY(0) scale(1.04, 0.95) rotate(-3deg); }
+  25% { transform: translateY(-8px) scale(0.96, 1.05) rotate(0deg); }
+  50% { transform: translateY(0) scale(1.04, 0.95) rotate(3deg); }
+  75% { transform: translateY(-8px) scale(0.96, 1.05) rotate(0deg); }
+}
+
+@keyframes shadow-hop {
+  0%, 50%, 100% { transform: scaleX(1.05); opacity: 1; }
+  25%, 75% { transform: scaleX(0.8); opacity: 0.65; }
+}
+
+@keyframes cat-dance-arm-l {
+  0%, 100% { transform: rotate(24deg); }
+  50% { transform: rotate(102deg); }
+}
+
+@keyframes cat-dance-arm-r {
+  0%, 100% { transform: rotate(-102deg); }
+  50% { transform: rotate(-24deg); }
+}
+
+@keyframes note-drift {
+  0%, 100% { transform: translateY(2px) rotate(-5deg); opacity: 0.45; }
+  50% { transform: translateY(-6px) rotate(6deg); opacity: 1; }
 }
 
 @keyframes tag-float {
@@ -333,82 +507,79 @@ h1 {
   50% { transform: translateY(-3px); }
 }
 
-@keyframes cat-dance-hop {
-  0%, 100% { transform: translateY(0) rotate(-3.5deg); }
-  25% { transform: translateY(-5px) rotate(0deg); }
-  50% { transform: translateY(0) rotate(3.5deg); }
-  75% { transform: translateY(-5px) rotate(0deg); }
-}
-
-@keyframes cat-dance-arm-l {
-  0%, 100% { transform: rotate(25deg); }
-  50% { transform: rotate(95deg); }
-}
-
-@keyframes cat-dance-arm-r {
-  0%, 100% { transform: rotate(-95deg); }
-  50% { transform: rotate(-25deg); }
-}
-
 @keyframes cat-chin-tuck {
-  0%, 100% { transform: translateX(4px); }
-  45%, 65% { transform: translateX(-4px); }
+  0%, 100% { transform: translateX(4.5px); }
+  40%, 65% { transform: translateX(-4.5px); }
 }
 
 @keyframes arrow-nudge {
-  0%, 100% { transform: translateX(2px); opacity: 0.35; }
-  45%, 65% { transform: translateX(-3px); opacity: 1; }
+  0%, 100% { transform: translateX(2px); opacity: 0.3; }
+  40%, 65% { transform: translateX(-3px); opacity: 1; }
 }
 
 @keyframes cat-angel-left {
-  0%, 100% { transform: rotate(15deg); }
-  50% { transform: rotate(105deg) translateY(-4px); }
+  0%, 100% { transform: rotate(22deg); }
+  50% { transform: rotate(118deg) translateY(-5px); }
 }
 
 @keyframes cat-angel-right {
-  0%, 100% { transform: rotate(-15deg); }
-  50% { transform: rotate(-105deg) translateY(-4px); }
+  0%, 100% { transform: rotate(-22deg); }
+  50% { transform: rotate(-118deg) translateY(-5px); }
 }
 
 @keyframes cat-roll-left {
-  0%, 100% { transform: translate(0, 0); }
-  35% { transform: translate(-2px, -5px); }
-  70% { transform: translate(2px, -2px); }
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-2px, -6px); }
+  50% { transform: translate(3px, -5px); }
+  75% { transform: translate(2px, 1px); }
+  100% { transform: translate(0, 0); }
 }
 
 @keyframes cat-roll-right {
-  0%, 100% { transform: translate(0, 0); }
-  35% { transform: translate(2px, -5px); }
-  70% { transform: translate(-2px, -2px); }
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(2px, -6px); }
+  50% { transform: translate(-3px, -5px); }
+  75% { transform: translate(-2px, 1px); }
+  100% { transform: translate(0, 0); }
 }
 
 @keyframes cat-open-left {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(52deg); }
+  50% { transform: rotate(62deg); }
 }
 
 @keyframes cat-open-right {
   0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(-52deg); }
+  50% { transform: rotate(-62deg); }
+}
+
+@keyframes chest-expand {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07, 1.04); }
+}
+
+@keyframes breath-glow {
+  0%, 100% { opacity: 0.25; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.05); }
 }
 
 @keyframes cat-cow-spine {
   0%, 100% { transform: scaleY(1); }
-  45% { transform: scaleY(1.08) translateY(-2px); }
-  80% { transform: scaleY(0.94) translateY(2px); }
+  45% { transform: scaleY(1.09) translateY(-2px); }
+  80% { transform: scaleY(0.93) translateY(2px); }
 }
 
 @keyframes cat-cow-head {
   0%, 100% { transform: translateY(0); }
-  45% { transform: translateY(-4px) rotate(-3deg); }
-  80% { transform: translateY(3px) rotate(4deg); }
+  45% { transform: translateY(-4.5px) rotate(-4deg); }
+  80% { transform: translateY(3.5px) rotate(5deg); }
 }
 
 @keyframes cat-neck-tilt {
   0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(14deg); }
+  22%, 32% { transform: rotate(16deg); }
   50% { transform: rotate(0deg); }
-  75% { transform: rotate(-14deg); }
+  72%, 82% { transform: rotate(-16deg); }
 }
 
 /* Work Panel */
@@ -420,7 +591,7 @@ h1 {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
   color: var(--muted);
 }
@@ -442,18 +613,18 @@ h1 {
 }
 
 .timer {
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 900;
   letter-spacing: -1px;
   line-height: 1.1;
-  margin: 2px 0 3px;
+  margin: 3px 0 4px;
   font-variant-numeric: tabular-nums;
 }
 
 .mood-caption {
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
-  margin: 0 0 9px;
+  margin: 0 0 10px;
 }
 
 .progress-track {
@@ -461,7 +632,7 @@ h1 {
   background: #efe5e3;
   border-radius: 99px;
   overflow: hidden;
-  margin-bottom: 10px;
+  margin-bottom: 11px;
 }
 
 .progress-track.thin {
@@ -527,24 +698,24 @@ h1 {
 }
 
 .break-head h2 {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 800;
   margin: 0;
 }
 
 .move-cue {
-  font-size: 10.5px;
-  line-height: 1.4;
+  font-size: 11px;
+  line-height: 1.42;
   color: #6b5e5e;
-  margin: 5px 0 9px;
+  margin: 5px 0 10px;
 }
 
 .icon-btn {
   border: 0;
   background: var(--bg);
   color: var(--muted);
-  width: 25px;
-  height: 25px;
+  width: 26px;
+  height: 26px;
   border-radius: 7px;
   font-size: 13px;
   cursor: pointer;
@@ -562,7 +733,7 @@ h1 {
   background: var(--bg);
   border-radius: 9px;
   padding: 6px 8px;
-  margin-bottom: 8px;
+  margin-bottom: 9px;
 }
 
 .guide-status {
@@ -584,7 +755,7 @@ h1 {
 .guide-btn {
   border: 0;
   border-radius: 9px;
-  padding: 8px 10px;
+  padding: 8.5px 10px;
   font: 700 11px inherit;
   cursor: pointer;
   transition: transform 0.12s, opacity 0.15s;
@@ -622,7 +793,7 @@ h1 {
 
 .soft-btn.small {
   flex: 1;
-  padding: 7px 8px;
+  padding: 7.5px 8px;
   font-size: 10.5px;
 }
 
@@ -639,7 +810,7 @@ h1 {
   background: #fff;
   color: var(--ink);
   border: 1px solid var(--border);
-  padding: 7px 9px;
+  padding: 7.5px 9px;
   font-size: 10.5px;
   font-variant-numeric: tabular-nums;
 }
@@ -652,14 +823,14 @@ h1 {
 
 /* Footer Stats */
 .stats-bar {
-  margin-top: 9px;
+  margin-top: 10px;
   padding: 0 3px;
 }
 
 .stats-row {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--muted);
 }
 
@@ -672,18 +843,18 @@ h1 {
 .caption {
   font-size: 9.5px;
   color: var(--muted);
-  margin: 6px 0 0;
+  margin: 7px 0 0;
   text-align: center;
 }
 
 /* Settings */
 .settings-card {
-  padding: 12px;
+  padding: 13px;
 }
 
 .group {
-  padding-bottom: 10px;
-  margin-bottom: 10px;
+  padding-bottom: 11px;
+  margin-bottom: 11px;
   border-bottom: 1px solid #f2e9e7;
 }
 
@@ -713,7 +884,7 @@ h1 {
   background: var(--bg);
   color: var(--ink);
   border-radius: 8px;
-  padding: 6px 4px;
+  padding: 6.5px 4px;
   font: 700 10.5px inherit;
   cursor: pointer;
 }
@@ -777,7 +948,7 @@ h1 {
 .toggles {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
 
 .toggle-row {
