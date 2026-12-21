@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Pawsture — Desk Cat Posture Breaks",
-  "version": "2.2.0",
-  "description": "Stretch to feed your desk cat. Stays open on the side of Chrome, meows and dances for quick posture breaks.",
+  "version": "2.3.0",
+  "description": "Stretch to feed your desk cat. Always-on mini cat on the right edge of your browser that meows and dances for posture breaks.",
   "permissions": ["alarms", "notifications", "storage", "offscreen", "sidePanel"],
   "background": {
     "service_worker": "background.js"
@@ -10,8 +10,21 @@
   "side_panel": {
     "default_path": "popup.html"
   },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["icons/icon-48.png", "cat-face.png"],
+      "matches": ["http://*/*", "https://*/*"]
+    }
+  ],
   "action": {
-    "default_title": "Open Pawsture Side Panel",
+    "default_title": "Open Pawsture",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",

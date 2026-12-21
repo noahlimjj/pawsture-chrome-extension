@@ -20,7 +20,10 @@ const DEFAULTS = {
   due: false,
   currentPrompt: null,
   soundEnabled: true,
-  includeExtras: false
+  includeExtras: false,
+  floatingWidget: true,
+  widgetMinimized: false,
+  widgetBottom: 28
 };
 
 const POSTURE_MOVES = [

@@ -18,7 +18,8 @@ const DEFAULTS = {
   due: false,
   currentPrompt: null,
   soundEnabled: true,
-  includeExtras: false
+  includeExtras: false,
+  floatingWidget: true
 };
 
 const FALLBACK_MOVE = {
@@ -187,6 +188,7 @@ function render() {
   document.querySelectorAll('#freqGrid .chip').forEach((btn) => {
     btn.classList.toggle('active', Number(btn.dataset.min) === state.interval);
   });
+  $('floatingWidget').checked = state.floatingWidget !== false;
   $('enabled').checked = state.enabled;
   $('soundEnabled').checked = state.soundEnabled;
   $('includeExtras').checked = state.includeExtras;
@@ -320,6 +322,14 @@ $('applyCustomBtn').addEventListener('click', () => {
 
 $('customInterval').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') applyInterval($('customInterval').value);
+});
+
+$('floatingWidget').addEventListener('change', async (e) => {
+  state.floatingWidget = e.target.checked;
+  await chrome.storage.local.set({ floatingWidget: state.floatingWidget });
+  $('settingsNote').textContent = state.floatingWidget
+    ? 'Floating cat enabled on webpages'
+    : 'Floating cat hidden (Side Panel only)';
 });
 
 $('enabled').addEventListener('change', async (e) => {
