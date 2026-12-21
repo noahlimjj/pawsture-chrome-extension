@@ -43,9 +43,11 @@ const MOOD_COPY = {
 let state = { ...DEFAULTS };
 let clockTimer = null;
 let guideTimer = null;
+let isGuiding = false;
 let guideRemaining = 0;
 let guideTotal = 30;
 let resetArmed = false;
+let resetArmTimer = null;
 let meowedForDue = false;
 
 function getTodayKey() {
@@ -81,6 +83,7 @@ function stopGuide() {
     clearInterval(guideTimer);
     guideTimer = null;
   }
+  isGuiding = false;
   guideRemaining = 0;
   $('guideBarWrap').hidden = true;
   const btn = $('guideBtn');
@@ -102,7 +105,7 @@ function updateGuideUI() {
 }
 
 function startGuide() {
-  if (guideTimer) {
+  if (isGuiding) {
     stopGuide();
     render();
     return;
@@ -110,6 +113,7 @@ function startGuide() {
   const move = currentMove();
   guideTotal = move.durationSec || 30;
   guideRemaining = guideTotal;
+  isGuiding = true;
 
   $('guideBarWrap').hidden = false;
   $('guideBtn').classList.add('running');
@@ -136,7 +140,7 @@ function render() {
   // Determine cat stage mode: 'exercise' | 'dancing' | 'working' | 'idle'
   let mode = state.working ? 'working' : 'idle';
   if (state.due) {
-    mode = guideTimer ? 'exercise' : 'dancing';
+    mode = isGuiding ? 'exercise' : 'dancing';
   }
 
   const stage = $('catStage');
@@ -172,7 +176,7 @@ function render() {
   $('moveName').textContent = move.name;
   $('moveReps').textContent = move.reps || '10 reps · 30s';
   $('moveCue').textContent = move.cue;
-  if (!guideTimer) {
+  if (!isGuiding) {
     $('guideBtn').textContent = `${move.durationSec || 30}s reset`;
   }
 
@@ -373,21 +377,29 @@ $('resetBtn').addEventListener('click', async () => {
   const btn = $('resetBtn');
   if (!resetArmed) {
     resetArmed = true;
-    btn.textContent = 'Confirm?';
-    setTimeout(() => {
+    btn.textContent = 'Tap again';
+    $('settingsNote').textContent = 'Tap "Tap again" to reset all stats & timer';
+    clearTimeout(resetArmTimer);
+    resetArmTimer = setTimeout(() => {
       resetArmed = false;
       btn.textContent = 'Reset stats';
-    }, 3500);
+    }, 4000);
     return;
   }
+  clearTimeout(resetArmTimer);
   resetArmed = false;
   btn.textContent = 'Reset stats';
+  stopGuide();
   const res = await send({ type: 'resetStats' });
   if (res?.state) {
     state = { ...DEFAULTS, ...res.state };
-    $('settingsNote').textContent = 'Stats reset';
-    render();
+  } else {
+    state = { ...DEFAULTS, interval: state.interval, enabled: state.enabled, soundEnabled: state.soundEnabled, floatingWidget: state.floatingWidget };
+    await chrome.storage.local.set(state);
   }
+  $('settingsNote').textContent = 'All stats & timer reset ✓';
+  render();
+  tickClock();
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {

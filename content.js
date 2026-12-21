@@ -540,6 +540,7 @@
 
   let state = { ...DEFAULTS };
   let guideTimer = null;
+  let isGuiding = false;
   let guideRemaining = 0;
   let guideTotal = 30;
 
@@ -552,6 +553,7 @@
       clearInterval(guideTimer);
       guideTimer = null;
     }
+    isGuiding = false;
     guideRemaining = 0;
     $('guideWrap').hidden = true;
     $('guideBtn').classList.remove('running');
@@ -593,7 +595,7 @@
     const m = move();
     const mood = MOOD_TAG[state.mood] !== undefined ? state.mood : 'neutral';
     let mode = state.working ? 'working' : 'idle';
-    if (state.due) mode = guideTimer ? 'exercise' : 'dancing';
+    if (state.due) mode = isGuiding ? 'exercise' : 'dancing';
 
     const stage = $('catStage');
     stage.dataset.mode = mode;
@@ -608,7 +610,7 @@
     $('repsPill').textContent = m.reps || '10 reps · 30s';
     $('moveName').textContent = m.name;
     $('moveCue').textContent = m.cue;
-    if (!guideTimer) $('guideBtn').textContent = `${m.durationSec || 30}s`;
+    if (!isGuiding) $('guideBtn').textContent = `${m.durationSec || 30}s`;
   }
 
   function tick() {
@@ -665,13 +667,14 @@
   });
 
   $('guideBtn').addEventListener('click', () => {
-    if (guideTimer) {
+    if (isGuiding) {
       stopGuide();
       render();
       return;
     }
     guideTotal = move().durationSec || 30;
     guideRemaining = guideTotal;
+    isGuiding = true;
     $('guideWrap').hidden = false;
     $('guideBtn').classList.add('running');
     render();

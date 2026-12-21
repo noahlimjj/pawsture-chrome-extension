@@ -476,7 +476,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
         sendResponse({ ok: true });
       } else if (msg.type === 'resetStats') {
         const s = await getState();
+        await chrome.alarms.clear(ALARM);
         const reset = {
+          working: false,
+          nextDueAt: 0,
           xp: 0,
           streak: 0,
           lastDay: '',
