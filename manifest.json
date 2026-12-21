@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "PosturePal — Cute Cat Posture Breaks",
-  "version": "2.0.0",
-  "description": "A minimal, cute cat companion that works alongside you, dances and meows for 30s posture breaks, and gets fed when you stretch.",
+  "name": "Pawsture — Desk Cat Posture Breaks",
+  "version": "2.1.0",
+  "description": "Stretch to feed your desk cat. Works alongside you, meows and dances for quick posture breaks.",
   "permissions": ["alarms", "notifications", "storage", "offscreen"],
   "background": {
     "service_worker": "background.js"
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "PosturePal",
+    "default_title": "Pawsture",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",

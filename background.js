@@ -1,6 +1,6 @@
-const ALARM = 'posturepal-reminder';
+const ALARM = 'pawsture-reminder';
 const NOTIF_ICON = 'icons/icon-128.png';
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 const DEFAULTS = {
   schemaVersion: SCHEMA_VERSION,
@@ -28,6 +28,8 @@ const POSTURE_MOVES = [
     id: 'chin-tuck',
     name: 'Chin Tucks',
     cue: 'Glide your chin straight back gently like making a small double chin. Keep eyes level.',
+    repCount: 10,
+    repUnit: 'reps',
     reps: '10 slow reps · 30s',
     durationSec: 30,
     pace: ['Glide chin back', 'Hold gently', 'Relax forward']
@@ -36,6 +38,8 @@ const POSTURE_MOVES = [
     id: 'wall-angels',
     name: 'Wall Angels',
     cue: 'Sit or stand tall, elbows bent in a W, and slowly slide your arms up into a Y.',
+    repCount: 8,
+    repUnit: 'reps',
     reps: '8 slow reps · 30s',
     durationSec: 30,
     pace: ['Slide arms up', 'Open chest', 'Lower into W']
@@ -44,6 +48,8 @@ const POSTURE_MOVES = [
     id: 'shoulder-rolls',
     name: 'Shoulder Rolls',
     cue: 'Lift shoulders softly toward your ears, roll them back, and let them drop.',
+    repCount: 10,
+    repUnit: 'rolls',
     reps: '10 smooth rolls · 30s',
     durationSec: 30,
     pace: ['Lift & roll back', 'Squeeze blades', 'Drop & melt']
@@ -52,7 +58,9 @@ const POSTURE_MOVES = [
     id: 'chest-opener',
     name: 'Chest Opener',
     cue: 'Clasp hands behind your back or open arms wide and lift your chest gently.',
-    reps: '3 deep breaths · 30s',
+    repCount: 5,
+    repUnit: 'breaths',
+    reps: '5 deep breaths · 30s',
     durationSec: 30,
     pace: ['Open arms wide', 'Inhale tall', 'Exhale & soften']
   },
@@ -60,7 +68,9 @@ const POSTURE_MOVES = [
     id: 'cat-cow',
     name: 'Seated Cat-Cow',
     cue: 'Hands on knees — arch your upper back as you inhale, then round softly as you exhale.',
-    reps: '6 slow breaths · 30s',
+    repCount: 6,
+    repUnit: 'reps',
+    reps: '6 slow reps · 30s',
     durationSec: 30,
     pace: ['Inhale & arch', 'Lift gaze', 'Exhale & round']
   },
@@ -68,7 +78,9 @@ const POSTURE_MOVES = [
     id: 'neck-tilt',
     name: 'Gentle Neck Tilt',
     cue: 'Drop your right ear toward your right shoulder, hold softly, then switch sides.',
-    reps: '15s each side · 30s',
+    repCount: 6,
+    repUnit: 'tilts',
+    reps: '3 each side (6 tilts) · 30s',
     durationSec: 30,
     pace: ['Tilt gently right', 'Switch sides', 'Tilt gently left']
   }
@@ -79,7 +91,9 @@ const EXTRA_MOVES = [
     id: 'eye-rest',
     name: '20-20-20 Eye Rest',
     cue: 'Look at something 20 feet away, blink slowly, and let your shoulders relax.',
-    reps: '30s eye break',
+    repCount: 10,
+    repUnit: 'blinks',
+    reps: '10 slow blinks · 30s',
     durationSec: 30,
     pace: ['Look far away', 'Blink softly', 'Relax jaw']
   }
@@ -259,7 +273,7 @@ async function completeBreak() {
 
   if (s.enabled) {
     try {
-      chrome.notifications.create('posturepal-fed-' + Date.now(), {
+      chrome.notifications.create('pawsture-fed-' + Date.now(), {
         type: 'basic',
         iconUrl: NOTIF_ICON,
         title: 'Yum! Your cat is happy',
@@ -324,11 +338,11 @@ async function playBackgroundMeow() {
 async function sendTestNotification() {
   const s = await getState();
   const move = s.currentPrompt || pickMove(s.moveIndex, s.includeExtras);
-  chrome.notifications.create('posturepal-test-' + Date.now(), {
+  chrome.notifications.create('pawsture-test-' + Date.now(), {
     type: 'basic',
     iconUrl: NOTIF_ICON,
-    title: 'Meow! Time for a 30s posture reset',
-    message: `${move.name} — feed your cat when you finish!`,
+    title: 'Meow! Time for a Pawsture break',
+    message: `${move.name} (${move.reps}) — feed your cat when you finish!`,
     priority: 2
   });
 }
@@ -385,11 +399,11 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
 
   try {
-    chrome.notifications.create('posturepal-due-' + Date.now(), {
+    chrome.notifications.create('pawsture-due-' + Date.now(), {
       type: 'basic',
       iconUrl: NOTIF_ICON,
-      title: 'Meow! Time for a 30s posture reset',
-      message: `${move.name} — do it to feed your cat!`,
+      title: 'Meow! Time for a quick Pawsture break',
+      message: `${move.name} (${move.reps}) — do it to feed your cat!`,
       priority: 2,
       buttons: [{ title: 'Done & Feed' }, { title: 'Skip (5m)' }]
     });
@@ -399,7 +413,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 });
 
 chrome.notifications.onButtonClicked.addListener(async (id, index) => {
-  if (!id.startsWith('posturepal-due-')) return;
+  if (!id.startsWith('pawsture-due-')) return;
   chrome.notifications.clear(id);
   if (index === 0) {
     await completeBreak();
@@ -409,7 +423,7 @@ chrome.notifications.onButtonClicked.addListener(async (id, index) => {
 });
 
 chrome.notifications.onClicked.addListener((id) => {
-  if (!id.startsWith('posturepal-')) return;
+  if (!id.startsWith('pawsture-')) return;
   chrome.notifications.clear(id);
   if (chrome.action?.openPopup) {
     chrome.action.openPopup().catch(() => {});

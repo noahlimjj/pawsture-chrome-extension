@@ -1,7 +1,7 @@
 const $ = (id) => document.getElementById(id);
 
 const DEFAULTS = {
-  schemaVersion: 5,
+  schemaVersion: 6,
   enabled: true,
   interval: 20,
   working: false,
@@ -25,6 +25,8 @@ const FALLBACK_MOVE = {
   id: 'chin-tuck',
   name: 'Chin Tucks',
   cue: 'Glide your chin straight back gently like making a small double chin. Keep eyes level.',
+  repCount: 10,
+  repUnit: 'reps',
   reps: '10 slow reps · 30s',
   durationSec: 30,
   pace: ['Glide chin back', 'Hold gently', 'Relax forward']
@@ -90,7 +92,9 @@ function updateGuideUI() {
   const elapsed = guideTotal - guideRemaining;
   const paces = move.pace || ['Breathe slowly', 'Hold gently', 'Relax'];
   const stepIdx = Math.floor(elapsed / 3) % paces.length;
-  $('guidePace').textContent = paces[stepIdx];
+  const totalReps = move.repCount || 10;
+  const currentRep = Math.min(totalReps, Math.floor((elapsed / guideTotal) * totalReps) + 1);
+  $('guidePace').textContent = `Rep ${currentRep}/${totalReps} · ${paces[stepIdx]}`;
   $('guideClock').textContent = `${guideRemaining}s`;
   $('guideBar').style.width = `${Math.round((elapsed / guideTotal) * 100)}%`;
   $('guideBtn').textContent = `Stop ${guideRemaining}s`;
@@ -165,6 +169,7 @@ function render() {
 
   // Break panel state
   $('moveName').textContent = move.name;
+  $('moveReps').textContent = move.reps || '10 reps · 30s';
   $('moveCue').textContent = move.cue;
   if (!guideTimer) {
     $('guideBtn').textContent = `${move.durationSec || 30}s reset`;

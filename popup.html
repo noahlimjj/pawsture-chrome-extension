@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>PosturePal</title>
+  <title>Pawsture</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
       <div class="brand">
-        <img class="brand-cat" src="cat-mascot.png" alt="PosturePal cat">
-        <h1>PosturePal</h1>
+        <img class="brand-cat" src="cat-mascot.png" alt="Pawsture cat">
+        <h1>Pawsture</h1>
       </div>
       <nav class="tabs" role="tablist" aria-label="Views">
         <button class="tab active" id="tabHome" type="button" role="tab" aria-selected="true" aria-controls="viewHome">Home</button>
@@ -167,7 +167,10 @@
         <div class="break-panel" id="breakPanel" hidden>
           <div class="break-head">
             <div>
-              <span class="break-pill">Break time</span>
+              <div class="break-tags">
+                <span class="break-pill">Break time</span>
+                <span class="reps-pill" id="moveReps">10 slow reps · 30s</span>
+              </div>
               <h2 id="moveName">Chin Tucks</h2>
             </div>
             <button class="icon-btn" id="skipBtn" type="button" title="Another exercise" aria-label="Another exercise">↻</button>
