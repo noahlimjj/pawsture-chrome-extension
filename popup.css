@@ -16,8 +16,8 @@
 html,
 body {
   margin: 0;
-  width: 100%;
-  min-height: 100vh;
+  width: 276px;
+  min-height: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
@@ -25,10 +25,8 @@ body {
 }
 
 .app {
-  width: 100%;
-  max-width: 340px;
-  margin: 0 auto;
-  padding: 14px 14px 16px;
+  width: 276px;
+  padding: 11px 12px 12px;
   background: var(--bg);
 }
 

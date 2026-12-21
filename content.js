@@ -87,30 +87,31 @@
       .wrap.minimized .edge-tab { display: flex; }
       .wrap.minimized .dock-card { display: none; }
 
-      /* Main right-docked card */
+      /* Main right-docked card (ultra-tiny 86px while working!) */
       .dock-card {
-        width: 118px;
-        background: #fdf8f7;
+        width: 86px;
+        background: rgba(253, 248, 247, 0.96);
+        backdrop-filter: blur(8px);
         border: 1px solid #e8dcd9;
         border-right: 0;
-        border-radius: 16px 0 0 16px;
-        padding: 7px 8px 8px;
-        box-shadow: -3px 5px 18px rgba(35,31,32,0.13);
+        border-radius: 14px 0 0 14px;
+        padding: 5px 6px 6px;
+        box-shadow: -2px 4px 14px rgba(35,31,32,0.11);
       }
       .dock-card.is-due {
-        width: 244px;
+        width: 222px;
         background: #ffffff;
         border-color: #d69d9d;
-        box-shadow: -4px 8px 24px rgba(184,139,139,0.28);
-        padding: 9px 11px 10px;
+        box-shadow: -4px 8px 22px rgba(184,139,139,0.26);
+        padding: 8px 10px 9px;
       }
 
       .bar-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 4px;
-        margin-bottom: 4px;
+        gap: 3px;
+        margin-bottom: 3px;
         cursor: grab;
       }
       .bar-top:active { cursor: grabbing; }
@@ -118,13 +119,13 @@
         display: flex;
         align-items: center;
         gap: 4px;
-        font-size: 9.5px;
+        font-size: 8.5px;
         font-weight: 800;
         color: #8a7b7b;
       }
       .status-dot {
-        width: 6px;
-        height: 6px;
+        width: 5.5px;
+        height: 5.5px;
         border-radius: 50%;
         background: #d5c8c7;
         flex-shrink: 0;
@@ -132,15 +133,22 @@
       .status-dot.on { background: #5cb88a; }
       .status-dot.due { background: #d96b6b; }
 
-      .top-btns { display: flex; gap: 3px; }
+      .top-btns {
+        display: flex;
+        gap: 2px;
+        opacity: 0.45;
+        transition: opacity 0.15s;
+      }
+      .dock-card:hover .top-btns,
+      .dock-card.is-due .top-btns { opacity: 1; }
       .tiny-btn {
         border: 0;
         background: #f2e8e6;
         color: #6b5e5e;
-        width: 18px;
-        height: 18px;
-        border-radius: 6px;
-        font-size: 10px;
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+        font-size: 9.5px;
         font-weight: 800;
         line-height: 1;
         cursor: pointer;
@@ -153,8 +161,8 @@
       /* Cat Stage */
       .cat-stage {
         position: relative;
-        height: 78px;
-        border-radius: 10px;
+        height: 60px;
+        border-radius: 9px;
         background: #ffffff;
         border: 1px solid #f2e8e6;
         display: grid;
@@ -162,24 +170,24 @@
         overflow: hidden;
       }
       .dock-card.is-due .cat-stage {
-        height: 92px;
+        height: 84px;
         background: #fdf8f7;
-        margin-bottom: 7px;
+        margin-bottom: 6px;
       }
-      .cat-svg { width: 92px; height: 78px; }
-      .dock-card.is-due .cat-svg { width: 106px; height: 90px; }
+      .cat-svg { width: 70px; height: 59px; }
+      .dock-card.is-due .cat-svg { width: 98px; height: 83px; }
 
       .speech-tag {
         position: absolute;
-        top: 4px;
-        right: 5px;
-        font-size: 8px;
+        top: 3px;
+        right: 4px;
+        font-size: 7.5px;
         font-weight: 800;
         color: #9c6e6e;
         background: #fff;
         border: 1px solid #eadad8;
         border-radius: 99px;
-        padding: 1px 5px;
+        padding: 1px 4.5px;
         opacity: 0;
         pointer-events: none;
         z-index: 2;
@@ -190,20 +198,20 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-top: 6px;
-        gap: 4px;
+        margin-top: 4px;
+        gap: 3px;
       }
       .timer {
-        font-size: 13px;
+        font-size: 11px;
         font-weight: 900;
         font-variant-numeric: tabular-nums;
-        letter-spacing: -0.4px;
+        letter-spacing: -0.3px;
       }
       .pill-btn {
         border: 0;
-        border-radius: 7px;
-        padding: 3.5px 7px;
-        font: 700 9.5px inherit;
+        border-radius: 6px;
+        padding: 2.5px 5.5px;
+        font: 800 8.5px inherit;
         cursor: pointer;
         background: #231f20;
         color: #fff;
@@ -604,7 +612,8 @@
     $('speechTag').textContent = mode === 'dancing' ? 'mew~' : MOOD_TAG[mood];
 
     const toggleBtn = $('toggleWork');
-    toggleBtn.textContent = state.working ? 'Pause' : 'Start';
+    toggleBtn.textContent = state.working ? '⏸' : '▶';
+    toggleBtn.title = state.working ? 'Pause' : 'Start working';
     toggleBtn.classList.toggle('soft', state.working);
 
     $('repsPill').textContent = m.reps || '10 reps · 30s';
