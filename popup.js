@@ -373,6 +373,12 @@ $('testNotifBtn').addEventListener('click', async () => {
   }
 });
 
+$('feedbackBtn').addEventListener('click', () => {
+  chrome.tabs?.create
+    ? chrome.tabs.create({ url: 'https://github.com/noahlimjj/pawsture-chrome-extension/issues/new?title=Pawsture%20Feedback' })
+    : window.open('https://github.com/noahlimjj/pawsture-chrome-extension/issues/new?title=Pawsture%20Feedback', '_blank');
+});
+
 $('resetBtn').addEventListener('click', async () => {
   const btn = $('resetBtn');
   if (!resetArmed) {
